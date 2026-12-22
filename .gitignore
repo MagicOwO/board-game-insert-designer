@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+build/
+dist/
+example-output/
+*.zip
+/insert-profile.md
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db

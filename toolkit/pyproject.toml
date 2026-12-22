@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insertkit"
+version = "0.1.0"
+description = "Parametric tabletop organizers, fit checks, 3MF plates and offline review"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "manifold3d>=4,<5", "trimesh>=5,<6", "shapely>=2,<3"]
+
+[project.optional-dependencies]
+preview = ["Pillow>=10", "mini-racer>=0.14"]
+
+[tool.setuptools]
+packages = ["insertkit"]
+
+[tool.setuptools.package-data]
+insertkit = ["*.js", "*.html"]

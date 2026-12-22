@@ -1,0 +1,4 @@
+interface:
+  display_name: "Board Game Insert Designer"
+  short_description: "Plan a game organizer from inventory to print trials"
+  default_prompt: "Use $board-game-insert-designer to plan a quick-setup organizer for this game and its expansions, starting with two layered layout options."

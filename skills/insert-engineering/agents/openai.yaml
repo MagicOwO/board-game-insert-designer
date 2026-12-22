@@ -1,0 +1,4 @@
+interface:
+  display_name: "Insert Engineering"
+  short_description: "Build, validate, preview, and plate printable inserts"
+  default_prompt: "Use $insert-engineering to model the approved layout, check interference, and deliver an offline review page and print plates."

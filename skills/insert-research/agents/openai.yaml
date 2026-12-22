@@ -1,0 +1,4 @@
+interface:
+  display_name: "Insert Research"
+  short_description: "Verify game components, sizes, and reference designs"
+  default_prompt: "Use $insert-research to check the base game and expansion inventory and identify dimensions that still need measurement."

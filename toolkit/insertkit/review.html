@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insert review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183b40;background:#f6f2e9;font:15px/1.55 system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;background:#183b40;color:#faf4e4;padding:15px 4%;gap:20px}
+h1{font-size:20px;margin:0}main{display:grid;grid-template-columns:1fr minmax(260px,25%);height:calc(100dvh - 64px)}
+figure{margin:0;min-height:260px;position:relative;background:radial-gradient(#fffdf7,#efe8dc)}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+aside{padding:1.6rem;overflow:auto;background:#fffcf5;border-left:1px solid #e6dac9}
+label,section{display:block;margin-bottom:1.25rem}select,input{width:100%;accent-color:#27625a}
+button,select{font:inherit;padding:7px;border:1px solid #c9c5b6;background:#fffefa;color:inherit;border-radius:5px;cursor:pointer;margin:4px 0}
+button:hover{background:#efe2cd}output{float:right}p{color:#506268}small{color:#cfa76d;letter-spacing:.1em}
+@media(max-width:720px){main{display:block}figure{height:52dvh}aside{padding:1rem}header small{display:none}}
+</style></head><body><header><h1></h1><small>INSERTKIT / ASSEMBLY</small></header>
+<main><figure><canvas tabindex="0" aria-label="Drag or use arrow keys to rotate. Scroll to zoom."></canvas></figure><aside>
+<label>Part<select id="part"><option value="">Full assembly</option></select></label>
+<section><button id="reset">Reset</button> <button id="top">Top</button> <button id="bottom">Bottom</button>
+<button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button></section>
+<label>Layers shown <output id="num"></output><input id="level" type="range" min="0" step="1"></label>
+<label>Layer spacing <output id="mm"></output><input id="lift" type="range" min="0" value="0" step="1"></label>
+<strong id="size"></strong><p>Drag to rotate. Scroll or use the buttons to zoom. Double-click a part to isolate it. Double-click the background to return to the assembly.</p>
+<p>Dimensions show the visible bounds in millimeters, including any gap added between layers.</p>
+</aside></main><script>
+/*DATA*/
+/*ENGINE*/
+/*APP*/
+</script></body></html>

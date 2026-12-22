@@ -1,0 +1,4 @@
+interface:
+  display_name: "Insert Module Design"
+  short_description: "Design trays and holders for setup, play, and cleanup"
+  default_prompt: "Use $insert-module-design to simplify these trays and check access to both the first and the last piece."

@@ -1,0 +1,4 @@
+id,qty,status,source,evidence,reason,width_mm,length_mm,height_mm
+card,24,store,synthetic,specified,,48,68,0.48
+tile,8,store,synthetic,specified,,13,13,2
+gem,12,store,synthetic,estimated,,9,9,5

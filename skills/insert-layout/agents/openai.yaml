@@ -1,0 +1,4 @@
+interface:
+  display_name: "Insert Layout"
+  short_description: "Compare layers, clearance, support, and reserve space"
+  default_prompt: "Use $insert-layout to compare two layered plans and show bottlenecks, accessible reserve space, and remaining lid clearance."
