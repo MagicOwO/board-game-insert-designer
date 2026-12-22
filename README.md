@@ -1,52 +1,87 @@
 # Board Game Insert Designer
 
-Plan a board game organizer from the first component count through physical fit trials. Keep the design decisions, geometry, and local preferences separate so the same tools work for another game.
+**Design a 3D-printable organizer around the way you play.** Five Codex Skills guide the design. InsertKit turns dimensions into layer plans, checks the assembled geometry, and exports printable parts and a rotatable offline preview.
 
-**[Download the complete bundle](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip)** · [Python toolkit](toolkit/README.md) · [Project brief](skills/board-game-insert-designer/assets/brief.md) · [Optional profile](skills/board-game-insert-designer/assets/insert-profile.md)
+**[Download the bundle](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip)** · [Install the Skills](#install-the-skills) · [Try InsertKit](#try-insertkit) · [API guide](toolkit/README.md)
 
-| If you want to… | Use | Requirements |
-|---|---|---|
-| Discuss, research, or design an insert | One or more [Codex Skills](skills) | No Python dependency for the workflow |
-| Check a layout, build models, or export print files | [InsertKit](toolkit) | Python 3.10+ with optional geometry and preview dependencies |
-| Keep preferences across games | [insert-profile.md](skills/board-game-insert-designer/assets/insert-profile.md) | Optional guidance read by the main Skill |
+<p align="center"><img src="docs/dune/open.png" width="61%" alt="Open Dune insert with six color-coded player kits, miniatures, resources, and card holders along two edges"><img src="docs/dune/exploded.png" width="38%" alt="Exploded assembly showing the trays, boards, rails, and rulebooks above the player kits">
+</p>
+
+## One box for Dune: Imperium – Uprising and Bloodlines
+
+The challenge was to make room for upgraded miniatures and sleeved cards in the original **291 × 291 × 86 mm** box while keeping setup quick. In revision 16, each player can lift out a kit, and the card holders move straight from the box to the table.
+
+<p align="center"><img src="docs/dune/base.svg" width="49%" alt="At 20 mm, four player boxes and two extra kits sit beside resources, contracts, worms, and commanders"><img src="docs/dune/middle.svg" width="49%" alt="At 50 mm, shared trays and a 190 cubic centimeter reserve occupy the space above the miniatures">
+</p>
+
+The six dark card holders form an **L** along the same two edges in both plans. Printing just those holders tests both box dimensions before committing to the full set. A rectangular tray above the sandworms adds **190 cm³ of reserve space**.
+
+<p align="center"><img src="docs/dune/player-kit.png" width="26%" alt="A player lid stores markers above the shorter miniatures"><img src="docs/dune/drawer.png" width="38%" alt="A shallow token drawer slides out from beneath the six-player deck"><img src="docs/dune/table.png" width="35%" alt="Card holders, display rails, tile stacks, and a resource tray arranged for play">
+</p>
+
+*Left to right — a lid that doubles as a token tray, a drawer beneath the six-player deck, and the same modules ready for play.*
+
+**Digital fit check** · 18 unique designs · 30 printed parts · 595 pairs checked
+
+The collision check included all printed parts, four boards, and a placeholder for the booklets. No interference was detected. The model leaves **2 mm of headroom** with an estimated 3 mm booklet stack. A physical trial is still needed to confirm loaded lid closure.
 
 ## Install the Skills
 
-1. Download the complete bundle above, or run `python bundle_skills.py` at the repository root to create `insert-skills.zip` with only the Python standard library.
-2. Extract the five top-level folders into your Codex skills directory, normally `~/.codex/skills/`. Check for local edits before replacing an existing folder. The engineering folder includes one copy of InsertKit under `scripts/toolkit/`.
-3. Start a new session and try the prompt below. You can install individual folders if you only need a specific stage.
+1. [Download `insert-skills.zip`](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip) and extract the five folders directly into `~/.codex/skills/` or `%USERPROFILE%\.codex\skills` on Windows.
+2. Start a new Codex session in your game project. Attach a component list, photos, or measurements and try this prompt.
 
-> Use $board-game-insert-designer to plan an organizer for my game and its expansion. Check the inventory, compare two layered layouts, and show the tightest clearances before modeling.
+> Use $board-game-insert-designer to fit the base game and expansion in one box. I sleeve my cards and want a tray for each player. Compare two layouts, show the tightest clearances, and flag what I should measure before we model anything.
 
-To personalize the workflow, copy the [profile template](skills/board-game-insert-designer/assets/insert-profile.md) to your game or workspace root as `insert-profile.md`. Describe handling priorities, printers, nozzle sizes, or review preferences there. Keep actual measurements with the game. The toolkit takes explicit inputs and never reads this file.
+You can start planning without Python. To reuse printer settings and design preferences across projects, copy the [optional profile](skills/board-game-insert-designer/assets/insert-profile.md) into your workspace as `insert-profile.md`.
 
-## Pick a stage
-
-| Skill | Typical request |
+| Skill | When to use it |
 |---|---|
-| [`$board-game-insert-designer`](skills/board-game-insert-designer/SKILL.md) | Coordinate a project and resolve tradeoffs across stages. |
-| [`$insert-research`](skills/insert-research/SKILL.md) | Reconcile edition-specific counts and distinguish measured dimensions from estimates. |
-| [`$insert-module-design`](skills/insert-module-design/SKILL.md) | Make a player kit or supply tray useful at the table and safe in transit. |
-| [`$insert-layout`](skills/insert-layout/SKILL.md) | Compare layers, access paths, clearance chains, and useful reserve space. |
-| [`$insert-engineering`](skills/insert-engineering/SKILL.md) | Build solids, verify fit, prepare plates, and record trial results. |
+| [`$board-game-insert-designer`](skills/board-game-insert-designer/SKILL.md) | Guide the whole project from inventory to trial prints. |
+| [`$insert-research`](skills/insert-research/SKILL.md) | Check editions, counts, sleeve sizes, and uncertain measurements. |
+| [`$insert-layout`](skills/insert-layout/SKILL.md) | Compare layers, find accessible spare space, and calculate lid clearance. |
+| [`$insert-module-design`](skills/insert-module-design/SKILL.md) | Design trays around real actions, like taking the last coin or lifting a full deck. |
+| [`$insert-engineering`](skills/insert-engineering/SKILL.md) | Build solids, test collisions, and prepare STL files and 3MF plates. |
 
-## Run the independent example
+## Try InsertKit
 
-From the repository root, use a Python virtual environment and run the following commands. With the installed bundle, start in `insert-engineering/scripts/toolkit` and skip the first command.
+Use the Python toolkit independently or alongside the Skills. In a **Python 3.10+** virtual environment, open `toolkit/` in this repository or `~/.codex/skills/insert-engineering/scripts/toolkit/` from the bundle.
 
 ```sh
-cd toolkit
 python -m pip install ".[preview]"
 python examples/small_box.py example-output
-python -m unittest discover -s tests -v
 ```
 
-Open `example-output/review.html` locally to rotate the assembly, isolate parts, or separate layers. The [example](toolkit/examples/small_box.py) places a deck and two stacked trays in a fictional pocket game.
+Open **`example-output/review.html`** in a browser. Drag to rotate, double-click a part to isolate it, or separate the layers. The [pocket game example](toolkit/examples/small_box.py) also generates [SVG sections](docs/pocket-game-layers.svg), a fit report, STL models, a GLB assembly, and a 3MF trial plate.
 
-![Three horizontal cuts through the pocket game case, with cards next to tiles, then gems, and finally headroom](docs/pocket-game-layers.svg)
+<details>
+<summary>Try the Dune clearance calculation in Python</summary>
 
-Each stage has a different test. Assigned counts can agree while dimensions remain uncertain. A collision-free model can still be difficult to empty. Track slicing, printing, loaded closure, and transport separately.
+The three holders along the bottom edge are each 96.4 mm wide. With a 0.5 mm gap at each wall and two 0.4 mm seams, how much room is left?
 
-## Working on the project
+```python
+from insertkit.layout import chain
 
-Edit `skills/` and `toolkit/` here, then rebuild the bundle. The repository contains one toolkit source tree. The archive includes a snapshot for portable installation. No game assets, personal profiles, or third-party binaries are bundled.
+raw, remaining = chain(291, [96.4] * 3, edge=0.5, seam=0.4)
+print(f"{raw:.1f} mm total clearance")  # 1.8 mm
+assert abs(remaining) < 1e-6  # All clearance is allocated.
+```
+
+Every fraction of a millimeter is already assigned. This edge is a good candidate for a trial print.
+
+</details>
+
+[Explore the toolkit](toolkit/README.md) · [Start a project brief](skills/board-game-insert-designer/assets/brief.md) · [Record a trial print](skills/insert-engineering/assets/fit.csv)
+
+<details>
+<summary>Run tests and rebuild the bundle</summary>
+
+From the repository root, with the preview dependencies installed, run
+
+```sh
+python -m unittest discover -s toolkit/tests -v
+python bundle_skills.py
+```
+
+The archive includes all five Skills, the optional profile template, and a copy of InsertKit inside the engineering Skill. The Dune project is shown here as a case study. Its game-specific models are outside the bundle.
+
+</details>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="642" height="706" viewBox="0 0 321 353" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Shared trays at 50 mm</title>
+<desc id="desc">R16 packing footprints at 50 mm above the box floor. Six card holders follow the right and bottom edges.</desc>
+<rect width="321" height="353" fill="#F1EDE2"/>
+<text x="15" y="26" transform="rotate(0 15 26)" fill="#9D4C2B" font-size="12" font-weight="700" text-anchor="start">02</text>
+<text x="36" y="26" transform="rotate(0 36 26)" fill="#18373C" font-size="16" font-weight="700" text-anchor="start">Shared trays</text>
+<text x="306" y="26" transform="rotate(0 306 26)" fill="#18373C" font-size="10" font-weight="700" text-anchor="end">Z = 50 mm</text>
+<g transform="translate(15,45)">
+<rect x="-1" y="-1" width="293" height="293" fill="none" stroke="#18373C" stroke-width="1"/>
+<polygon points="96.9,258 96.9,290.5 0.5,290.5 0.5,258 96.9,258" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="48.7" y="277.752" transform="rotate(0 48.7 277.752)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">Imperium A</text>
+<polygon points="193.7,258 193.7,290.5 97.3,290.5 97.3,258 193.7,258" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="145.5" y="277.752" transform="rotate(0 145.5 277.752)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">Starters</text>
+<polygon points="290.5,258 290.5,290.5 194.1,290.5 194.1,258 290.5,258" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="242.3" y="277.752" transform="rotate(0 242.3 277.752)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">Imperium B</text>
+<polygon points="290.5,0.5 290.5,96.9 258,96.9 258,0.5 290.5,0.5" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="277.752" y="48.7" transform="rotate(-90 277.752 48.7)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">Hagal + Rival</text>
+<polygon points="290.5,97.3 290.5,193.7 258,193.7 258,97.3 290.5,97.3" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="277.752" y="145.5" transform="rotate(-90 277.752 145.5)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">6P + drawer</text>
+<polygon points="290.5,194.1 290.5,257.6 258,257.6 258,194.1 290.5,194.1" fill="#32454C" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="277.752" y="225.85" transform="rotate(-90 277.752 225.85)" fill="#FFFFFF" font-size="10.3" font-weight="700" text-anchor="middle">Intrigue</text>
+<polygon points="170.3,167.9 170.3,257.6 129.9,257.6 129.9,167.9 170.3,167.9" fill="#F4D19E" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="153.602" y="212.75" transform="rotate(-90 153.602 212.75)" fill="#18373C" font-size="10.3" font-weight="700" text-anchor="middle">Contracts</text>
+<polygon points="129.5,167.9 129.5,257.6 0.5,257.6 0.5,167.9 129.5,167.9" fill="#EABA7E" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="65" y="216.728" transform="rotate(0 65 216.728)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">Resources 2</text>
+<polygon points="183.1,149 183.1,54.6 0.5,54.6 0.5,149 0.5,167.5 170.3,167.5 170.3,149 183.1,149" fill="#ECD8B5" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="91.8" y="108.428" transform="rotate(0 91.8 108.428)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">Leaders +</text>
+<text x="91.8" y="121.628" transform="rotate(0 91.8 121.628)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">shared tokens</text>
+<polygon points="257.6,149.4 257.6,257.6 170.7,257.6 170.7,149.4 257.6,149.4" fill="#16645F" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="214.15" y="200.878" transform="rotate(0 214.15 200.878)" fill="#FFFFFF" font-size="11.7" font-weight="700" text-anchor="middle">Reserve</text>
+<text x="214.15" y="214.078" transform="rotate(0 214.15 214.078)" fill="#FFFFFF" font-size="11.7" font-weight="700" text-anchor="middle">190 cm³</text>
+<polygon points="183.1,0.5 183.1,54.2 0.5,54.2 0.5,0.5 183.1,0.5" fill="#B9D8CE" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="91.8" y="31.328" transform="rotate(0 91.8 31.328)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">Skills + conflict cards</text>
+<polygon points="257.6,0.5 257.6,149 183.5,149 183.5,0.5 257.6,0.5" fill="#B9D8CE" stroke="#F1EDE2" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="220.55" y="72.128" transform="rotate(0 220.55 72.128)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">Tech</text>
+<text x="220.55" y="85.328" transform="rotate(0 220.55 85.328)" fill="#18373C" font-size="11.7" font-weight="700" text-anchor="middle">tiles</text>
+</g>
+</svg>
