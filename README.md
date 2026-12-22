@@ -2,10 +2,12 @@
 
 **Design a 3D-printable organizer around the way you play.** Five Codex Skills guide the design. InsertKit turns dimensions into layer plans, checks the assembled geometry, and exports printable parts and a rotatable offline preview.
 
-**[Download the bundle](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip)** · [Install the Skills](#install-the-skills) · [Try InsertKit](#try-insertkit) · [API guide](toolkit/README.md)
+**[Live Demo ↗](https://magicowo.github.io/board-game-insert-designer/)** · [Download the bundle](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip) · [Install the Skills](#install-the-skills) · [Try InsertKit](#try-insertkit) · [API guide](toolkit/README.md)
 
-<p align="center"><img src="docs/dune/open.png" width="61%" alt="Open Dune insert with six color-coded player kits, miniatures, resources, and card holders along two edges"><img src="docs/dune/exploded.png" width="38%" alt="Exploded assembly showing the trays, boards, rails, and rulebooks above the player kits">
+<p align="center"><a href="https://magicowo.github.io/board-game-insert-designer/#open"><img src="docs/dune/open.png" width="61%" alt="Open Dune insert with six color-coded player kits, miniatures, resources, and card holders along two edges"></a><a href="https://magicowo.github.io/board-game-insert-designer/#explode"><img src="docs/dune/exploded.png" width="38%" alt="Exploded assembly showing the trays, boards, rails, and rulebooks above the player kits"></a>
 </p>
+
+[Open the 3D viewer](https://magicowo.github.io/board-game-insert-designer/) and drag to rotate. Double-click a part to inspect it, [separate the layers](https://magicowo.github.io/board-game-insert-designer/#explode), or [pack the box step by step](https://magicowo.github.io/board-game-insert-designer/#pack). No installation required.
 
 ## One box for Dune: Imperium – Uprising and Bloodlines
 
@@ -16,7 +18,7 @@ The challenge was to make room for upgraded miniatures and sleeved cards in the 
 
 The six dark card holders form an **L** along the same two edges in both plans. Printing just those holders tests both box dimensions before committing to the full set. A rectangular tray above the sandworms adds **190 cm³ of reserve space**.
 
-<p align="center"><img src="docs/dune/player-kit.png" width="26%" alt="A player lid stores markers above the shorter miniatures"><img src="docs/dune/drawer.png" width="38%" alt="A shallow token drawer slides out from beneath the six-player deck"><img src="docs/dune/table.png" width="35%" alt="Card holders, display rails, tile stacks, and a resource tray arranged for play">
+<p align="center"><a href="https://magicowo.github.io/board-game-insert-designer/#pair"><img src="docs/dune/player-kit.png" width="26%" alt="A player lid stores markers above the shorter miniatures"></a><a href="https://magicowo.github.io/board-game-insert-designer/#drawer"><img src="docs/dune/drawer.png" width="38%" alt="A shallow token drawer slides out from beneath the six-player deck"></a><a href="https://magicowo.github.io/board-game-insert-designer/#desk"><img src="docs/dune/table.png" width="35%" alt="Card holders, display rails, tile stacks, and a resource tray arranged for play"></a>
 </p>
 
 *Left to right — a lid that doubles as a token tray, a drawer beneath the six-player deck, and the same modules ready for play.*
