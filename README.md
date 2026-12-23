@@ -27,6 +27,12 @@ The six dark card holders form an **L** along the same two edges in both plans. 
 
 The collision check included all printed parts, four boards, and a placeholder for the booklets. No interference was detected. The model leaves **2 mm of headroom** with an estimated 3 mm booklet stack. A physical trial is still needed to confirm loaded lid closure.
 
+### Build the same viewer for your own game
+
+The [Dune demo](https://magicowo.github.io/board-game-insert-designer/#fit) and the [pocket game](https://magicowo.github.io/board-game-insert-designer/pocket/) both use **ReviewProject**. Define parts and poses in Python. InsertKit builds the controls, layer views, and offline HTML. Add a hinge, sliding tray, section, or tabletop arrangement only when your design needs it.
+
+**Fit check** highlights solid intersections, shows projected gaps between parts, and maps uncovered contact surfaces. Select a check and use **Isolate region** to see the exact shape of an overlap or the highlighted gap.
+
 ## Install the Skills
 
 1. [Download `insert-skills.zip`](https://github.com/MagicOwO/board-game-insert-designer/releases/latest/download/insert-skills.zip) and extract the five folders directly into `~/.codex/skills/` or `%USERPROFILE%\.codex\skills` on Windows.
@@ -84,6 +90,6 @@ python -m unittest discover -s toolkit/tests -v
 python bundle_skills.py
 ```
 
-The archive includes all five Skills, the optional profile template, and a copy of InsertKit inside the engineering Skill. The Dune project is shown here as a case study. Its game-specific models are outside the bundle.
+The archive includes all five Skills, the optional profile template, and a copy of InsertKit inside the engineering Skill. The live demos embed their display geometry. The installer excludes the game-specific assets and print files.
 
 </details>

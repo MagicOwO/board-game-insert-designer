@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket game</title>
+<meta name="theme-color" content="#182e31">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--fg:#183236;--dim:#62716b;--bg:#f3efe7;--line:#d7d4c8;--teal:#205450;--red:#954223;--gold:#efbb77}
+body{margin:0;background:var(--bg);font:14px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--fg)}
+header{height:72px;background:var(--fg);color:#fcf6e7;display:flex;align-items:center;justify-content:space-between;padding:0 3%;gap:10px}
+.brand{display:flex;align-items:center;gap:17px}header svg{color:var(--gold)}h1{font-size:20px;font-weight:600;letter-spacing:.8px;margin:0}
+small,.serial{font:11px/1.5 Consolas,monospace;letter-spacing:1.7px;color:var(--gold)}
+header a{color:#fff2dc;font-size:14px;text-decoration:none;padding:9px}a{color:var(--teal);text-underline-offset:3px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button:hover,select:hover{background:#fff7e6}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #d48d44;outline-offset:2px}
+button:disabled{opacity:.46;cursor:default}button:disabled:hover{background:transparent}
+nav{display:flex;gap:4px;padding:9px 2.4%;border-bottom:1px solid var(--line);background:#fdfbf6;flex-wrap:wrap}
+nav button{border:0;font-size:15px;padding:7px 15px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,398px);height:calc(100vh - 130px);min-height:620px}
+.viewport{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tools,.axis,.zoom,.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tools{padding:14px 2% 7px;justify-content:space-between} .tools button{font-size:13px;padding:5px 12px;background:#ffffff8c}.tools button:hover{background:white}
+#scale{font:13px Consolas,monospace;min-width:45px;text-align:center}
+#stage{flex:1;position:relative;min-height:320px;overflow:hidden;background:radial-gradient(#fcfaf4 5%,transparent 83%)}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#51503a24 .85px,transparent 1.05px);background-size:21px 21px;mask-image:linear-gradient(135deg,#111,transparent 55%,#111)}
+#view,#poster{top:0;left:0;width:100%;height:100%;position:absolute;display:block;object-fit:contain}
+#view{cursor:grab;touch-action:none;filter:drop-shadow(1px 10px 8px #3f382b22)}#view:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}#labels span{position:absolute;transform:translate(-50%,-50%);padding:2px 7px;border-radius:4px;font:600 12px/1.5 "Segoe UI",system-ui,sans-serif;white-space:nowrap;color:#fff8e8;background:#183236de;box-shadow:0 1px 4px #152c3033}
+.caption{position:absolute;bottom:8px;left:16px;font-size:12px;color:var(--dim);background:#f8f5edda;padding:3px 9px;pointer-events:none}
+#failure{position:absolute;bottom:26px;left:10px;right:10px;background:#fffbeb;color:var(--red);padding:10px}
+.controls{padding:14px 2.5%;background:#fcfaf4;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-height:67px}
+label{cursor:pointer}input{accent-color:var(--teal);cursor:pointer;vertical-align:middle}input[type=range]{min-width:100px;flex:1}
+.controls label{white-space:nowrap}.controls button{padding:5px 10px}
+.bar{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+#level{min-width:100px;font-size:13px;font-weight:bold}
+.inspector{background:#fffcf6;border-left:1px solid var(--line);overflow:auto;padding:20px 23px 32px}
+.serial{color:var(--red);letter-spacing:1.2px;font-weight:bold}
+.inspector h2{margin:4px 0 8px;font-size:22px}.inspector h3{margin:0 0 10px;font-size:15px}
+.inspector p{font-size:14px;margin:6px 0;color:#485853;line-height:1.75}
+.inspector section{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.inspector select{background:white;width:100%;margin:0 0 11px}
+.badge{padding:12px 14px;background:#e7ede5;border-radius:6px;margin:13px 0 0}
+#measure{font-weight:600;font-size:16px}.badge p{font-size:13px;margin:4px 0 0}
+#one,#glass{background:var(--fg);color:#fffaf1;font-weight:600}
+#one:hover,#glass:hover{background:#27635c}
+#get{padding:7px 2px;font-size:13px}
+.hint{font-size:12px;color:var(--dim)}.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chips button{font-size:13px;text-align:left;padding:7px 9px;overflow:hidden;white-space:nowrap}
+.chips i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#more{border-top:1px solid #c6c3b8;padding:25px 4% 42px;background:#fdfaf3}
+#more h2{margin:0 0 10px}#more ul{padding-left:19px;line-height:2}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px;max-width:1240px}
+.files a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.warn{padding:10px 14px;background:#f6ebd9;border-left:3px solid #b46841;color:#763b24}
+.hidden,[hidden]{display:none!important}
+@media(max-width:1110px){nav button{padding:7px 10px;font-size:14px}.tools button{padding:5px 8px}}
+@media(max-width:900px){main{display:block;height:auto;min-height:0}.viewport{height:72vh;min-height:490px}.inspector{border-top:1px solid var(--line);height:auto;overflow:visible}.chips{grid-template-columns:repeat(3,1fr)}.controls{gap:9px;padding:10px 14px}header{height:auto;min-height:68px}h1{font-size:17px}.brand{gap:9px}.brand svg{width:44px}.navlink{display:none}.files{grid-template-columns:1fr}}
+@media(max-width:550px){nav{gap:2px;display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:5px 1px;font-size:13px}.tools{padding:5px 8px}.tools button{padding:5px 8px}.caption{font-size:11px;left:4px}.viewport{height:68vh;min-height:500px}.chips{grid-template-columns:1fr 1fr}header small{font-size:9px;letter-spacing:.6px}header a{font-size:12px;padding:2px}.controls{font-size:13px}.zoom{gap:3px}}
+#wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#path{padding:4px 2%;gap:6px;display:flex;flex-wrap:wrap;justify-content:center}
+#path button{font-size:13px;padding:5px 9px}#summary{min-height:48px}
+#level{min-width:72px}#objectName{font-size:15px}.badge{border-left:3px solid #397563}
+nav{justify-content:center;gap:3px}nav button{padding:7px 9px;font-size:14px}
+#more p{max-width:1080px}#modes button{white-space:nowrap}
+#stage{min-height:235px}.tools,.controls{flex-shrink:0}
+@media(min-width:901px){body{--top:130px}main{min-height:505px;height:calc(100dvh - var(--top))}
+nav{padding:7px .8%}nav button{padding:7px clamp(6px,1vw,17px);font-size:clamp(13px,1.1vw,16px)}}
+@media(max-width:1140px){.controls{gap:9px;font-size:13px}.controls input[type=range]{min-width:75px}}
+@media(max-width:900px){.viewport{min-height:540px}.inspector{padding:16px}.tools{gap:4px}.controls{min-height:50px}#path button{padding:4px 6px}}
+@media(max-width:550px){nav button{font-size:13px;padding:5px 2px}.caption{font-size:10px}.viewport{height:68dvh}.inspector{padding:14px}.bar{min-width:170px}.brand svg{width:33px}h1{font-size:16px}header .brand small{letter-spacing:.15px}.caption{bottom:1px}}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+header,nav{flex-shrink:0}
+header a{display:inline-block;white-space:nowrap;font-weight:600}
+header a:hover{text-decoration:underline}
+main{flex:1;min-width:0}
+#more{flex-shrink:0}
+.tools,.controls{row-gap:6px}
+.controls input[type=range]{width:100%;min-width:60px}
+.chips{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+.chips button{padding:7px 6px}
+.chips i{margin-right:5px}
+#stage{min-height:220px}
+#summary{min-height:unset}
+#how{margin-left:auto}
+#level{min-width:76px}
+#sliderbox{min-width:min(225px,100%)}
+@media(min-width:901px){
+body{height:100vh;height:100dvh;min-height:665px}
+main{height:auto;min-height:0}
+nav button{font-size:14px;padding:7px clamp(6px,.75vw,14px)}
+}
+@media(min-width:901px) and (max-width:1150px){
+nav{display:grid;grid-template-columns:repeat(6,1fr);padding:4px 1%}
+nav button{padding:5px 4px}
+.tools button{padding:5px 7px}
+}
+@media(max-width:900px){
+.brand{gap:6px}.brand h1{font-size:17px;letter-spacing:0}
+.viewport{min-height:530px}
+header a{padding:4px}
+.chips{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+}
+@media(max-width:550px){
+header{gap:5px;padding:6px 10px}.brand h1{font-size:15px}.brand small{font-size:9px}
+header .brand svg{width:28px}nav{padding:5px 6px}
+nav button{font-size:13px}
+.viewport{min-height:510px;height:70dvh}
+.tools{padding:6px 9px;justify-content:center}
+.tools button{font-size:12px;padding:5px 8px}
+.axis{width:100%;justify-content:space-between;gap:2px}
+.zoom{width:100%;justify-content:center;gap:6px}
+#how{display:none}.controls{padding:10px}.caption{right:4px;text-align:center}
+#path{padding:5px;gap:4px}#path button{font-size:12px}
+.controls{column-gap:10px}
+#sliderbox{flex:1 1 100%}
+}
+
+:root{--fg:#163b32;--bg:#eef4ed;--teal:#236249;--red:#85442c;--gold:#c8e999;}
+#stage{min-height:190px}
+#path button{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1350px){nav button{padding:6px 8px;font-size:13px}}
+@media(max-width:550px){nav button{font-size:12px}nav button:last-child:nth-child(3n+1){grid-column:1/-1}}
+.chips button{text-overflow:ellipsis}
+#path{max-height:110px;overflow:auto}
+#sliderbox input{width:100%}
+@media(max-width:550px){.brand h1{line-height:1.25}.controls{min-height:45px}}
+</style>
+</head><body>
+<header id="top"><div class="brand"><svg viewBox="0 0 80 40" width="65" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="43" cy="9" r="4.6"/><path d="M2 34L27 13 38 23 50 16 77 34 68 34 50 23 37 30 27 21 10 34Z M16 37H63"/></svg><div><small>INSERTKIT / TRAVEL EDITION</small><h1>Pocket game</h1></div></div>
+</header>
+<nav id="modes" aria-label="Assembly views">
+<button data-mode="open">Assembly</button>
+<button data-mode="pack">Pack</button>
+<button data-mode="explode">Explode</button>
+<button data-mode="spread">All parts</button>
+<button data-mode="motion">Motion</button>
+<button data-mode="desk">Tabletop</button>
+<button data-mode="cut">Sections</button>
+<button data-mode="fit">Fit check</button>
+<button data-mode="part">Inspect</button>
+</nav>
+<main>
+<div class="viewport">
+<div class="tools"><div class="axis"><button id="home">Reset</button><button id="up">Top</button><button id="front">Front</button><button id="bottom">Bottom</button><button id="turn">Turn 90°</button></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><span id="scale">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></div>
+<div id="stage"><img id="poster" hidden alt="Assembly preview">
+<canvas id="view" aria-label="3D insert. Drag or use arrow keys to rotate. Double-click a part to isolate it." tabindex="0"></canvas>
+<svg id="wire" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
+<div class="caption" id="caption">Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan · Double-click to isolate</div>
+<div id="failure" hidden>Unable to render this view. Try reloading the page.</div>
+<noscript><div class="caption">Enable JavaScript to use the 3D viewer.</div></noscript>
+</div>
+<div id="path" hidden></div><div class="controls">
+<label id="loadbox"><input type="checkbox" id="loaded"> Contents</label>
+<label id="namebox"><input type="checkbox" id="showlabels"> Labels</label>
+<label id="paperbox" hidden><input type="checkbox" id="boards" checked> Boards</label>
+<label id="framebox" hidden><input id="outline" type="checkbox" checked> Box outline</label><label id="extrabox" hidden><input type="checkbox" id="extra" checked> Highlight</label>
+<label id="regionbox" hidden><input id="region" type="checkbox">Isolate region</label>
+<label id="sliderbox" class="bar" hidden><span id="level"></span><input id="slider" type="range" value="0" min="0" max="5" step="1" aria-label="Assembly step or travel distance"></label>
+<span class="hint" id="how">Colors identify parts.</span>
+</div></div>
+<aside class="inspector">
+<div class="serial" id="serial">ASSEMBLY / 01</div>
+<h2 id="sceneName" aria-live="polite">Box organizer</h2>
+<p id="summary"></p>
+<div class="badge"><div id="measure"></div><p id="metric"></p></div>
+<section><h3 id="objectName">Part inspector</h3>
+<select id="parts" aria-label="Select a part"></select>
+<div class="inline"><button id="one">Isolate part</button><a id="get" hidden download>Download STL</a></div>
+<p id="partText"></p><span id="printHint" class="hint"></span></section>
+<section><h3>Jump to a part</h3><div id="chips" class="chips"></div></section>
+
+<section id="about"><h3>About this design</h3><p>One deck holder and two identical trays. The gems are illustrative.</p></section></aside></main>
+
+<script>
+window.addEventListener('error',()=>{document.getElementById('failure').hidden=false;document.getElementById('poster').hidden=false})
+</script>
+<script>
+const DB={"meshes":{"deck":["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GjdXQueZez8AAJBByqVXQtYznz8AAJBBT+lXQoVbwj8AAJBBAABYQmZm5j8AAJBBAAAMQmZmjkLNzMw/AAAMQgAAkkLNzMw/AKAOQmZmjkJmZtI/AKAOQgAAkkJmZtI/ZuYQQmZmjkIzM+M/ZuYQQgAAkkIzM+M/M9MSQmZmjkIzM/8/M9MSQgAAkkIzM/8/ZmYUQmZmjkIzMxNAZmYUQgAAkkIzMxNAAKAVQmZmjkJmZixAAKAVQgAAkkJmZixAAIAWQmZmjkIzM0tAAIAWQgAAkkIzM0tAZgYXQmZmjkKamW9AZgYXQgAAkkKamW9AMzMXQmZmjkLNzIxAMzMXQgAAkkLNzIxAzcxQQgAAkkIAAAAAJO1RQqf0kUIAAAAAYQZTQuXSkUIAAAAAmBFUQo2bkUIAAAAAAABYQmZmjkIAAAAAT+lXQpL2jkIAAAAAyqVXQjGDj0IAAAAANQhVQv1PkUIAAAAAJORVQhLykEIAAAAA+59WQhqEkEIAAAAAGjdXQswIkEIAAAAAMzNPQmZmjkLNzMw/R3NPQuFjjkLNzMw/xrFPQmBcjkLNzMw/KO1PQhRQjkLNzMw/9SNQQkk/jkLNzMw/1VRQQmoqjkLNzMw/zcxQQpqZjULNzMw/wsdQQqO5jULNzMw/wbhQQuPYjULNzMw/KKBQQpT2jULNzMw/k35QQvoRjkLNzMw/MzMXQmZmjkJmZoJBMzMXQgAAkkJmZoJBAAAeQmZmjkIAAJBBAAAeQgAAkkIAAJBBMzNPQmZmjkIAAJBBR3NPQuFjjkIAAJBBxrFPQmBcjkIAAJBBKO1PQhRQjkIAAJBB9SNQQkk/jkIAAJBB1VRQQmoqjkIAAJBBzcxQQpqZjUIAAJBBwsdQQqO5jUIAAJBBwbhQQuPYjUIAAJBBKKBQQpT2jUIAAJBBk35QQvoRjkIAAJBBzcxQQgAAkkIAAJBBJO1RQqf0kUIAAJBBYQZTQuXSkUIAAJBBmBFUQo2bkUIAAJBBAABYQmZmjkIAAJBBT+lXQpL2jkIAAJBByqVXQjGDj0IAAJBBNQhVQv1PkUIAAJBBJORVQhLykEIAAJBB+59WQhqEkEIAAJBBGjdXQswIkEIAAJBB","AAACAAEAAAAHAAIAAgAHAAMAAAAEAAUABwAJAAgADAALABAADAAOAA0ADAAQABIAEAARABIAEgATABQAAQACABcAAAABABYAAgADABgAAwAHABkAAAAaAAQABAAbAAUABQAcAAYABwAIAB0ACAAJAB4ACQAKAB8ACwAhABAADAANACMADQAOACQADAAiAAsADgAPACUAEAAmABEAEQAnABIAEgAoABMAEwApABQAFAAqABUAAAAsAAcAAAAFACwABQAGACwADAASADcADAA3AA4ADgA3AA8ABwBuAAkACQBuAAoAEgAUAHkAFAAVAHkACgBuACAAFQArAHkABwAsAHIAEgB9ADcAAAAWABoAAQAXABYAAwAZABgAAgAYABcABAAaABsABQAbABwABwAdABkACAAeAB0ACQAfAB4ACgAgAB8ACwAiACEADAAjACIADQAkACMADgAlACQAEQAmACcAEAAhACYAEgAnACgAEwAoACkAFAApACoAFQAqACsAFgAXABgAFgAYAB0AGAAZAB0AFgAbABoAHQAeAB8AHQAhACIAHQAnACYAHQAmACEAHQAoACcAHQAkACUAHQAiACMAHQAjACQAHQAqACkAHQArACoAHQApACgABgAcAFQADwBeACUAFgAdAFQAFgBUABsAGwBUABwAHQAlAF4AHQAfAIQAHwAgAIQAHQCTACsABgBUACwADwA3AF4ALAAtAC4ALAAuADAALgAvADAAMAAxADIAMAAyADQAMgAzADQANAA1ADYANwA5ADgANwA7ADkAOQA7ADoAOwA9ADwAOwA/AD0APQA/AD4APwBBAEAANwBIADsAOwBIAD8APwBIAEEANgBDAEkANgBLAFMANgBNAEsANgBFAEcANgBHAEMANgBTAEUAQQBCAEYAQQBIAEIAQQBEAFIAQQBGAEQAQQBSAEoAQQBKAEwANgBPAE0ANgBRAE8AQQBMAE4AQQBOAFAALABVAC0ALQBWAC4ALgBXAC8ALwBYADAAMABZADEAMQBaADIAMgBbADMAMwBcADQANABdADUANQBpADYANwA4AF8AOAA5AGAAOQA6AGEAOgA7AGIAOwA8AGMAPAA9AGQAPQA+AGUAPgA/AGYAPwBAAGcAQABBAGgANgBpAFEAQQBQAGwANwB9AEgALAAwAK0AMAA0AK0ANAA2AK0ANgBJAJsARABGAEcARABFAFIARABHAEUAUgBFAFMARgBCAEMARgBDAEcAQgBIAEkAQgBJAEMASgBSAFMASgBTAEsASgBLAEwATABNAE4ATABLAE0ATgBNAE8ATgBPAFAAUABPAFEASACbAEkAUABRAGoAHQBeAFQALABUAFUALQBVAFYALgBWAFcALwBXAFgAMABYAFkAMQBZAFoAMgBaAFsAMwBbAFwANABcAF0ANQBdAGkANwBfAF4AOABgAF8AOQBhAGAAOgBiAGEAOwBjAGIAPABkAGMAPQBlAGQAPgBmAGUAPwBnAGYAQABoAGcAQQBsAGgAaQBtAFEAVABWAFUAVABYAFYAVgBYAFcAWABaAFkAWABcAFoAVABeAF8AVABfAGAAVABgAGEAVABhAGIAVABiAGMAVABjAGQAVABkAGUAVABlAGYAVABmAGcAVABnAGgAWgBcAFsAXABpAF0AVABtAFgAVABoAG0AWABtAFwAXABtAGkAbQBoAGwAagBRAGsAUABqAGwAbQBrAFEAagBrAGwAbQBsAGsABwByAG4AEgB5AH0AbgBwAG8AbgByAHAAcAByAHEAcgB0AHMAcgB2AHQAdAB2AHUAdgB4AHcAeQB6AHsAeQB7AH0AewB8AH0AfQB+AH8AfQB/AIEAfwCAAIEAgQCCAIMAbgBvAIQAbwBwAJAAcABxAJEAcQByAJIAcgBzAJMAcwB0AJQAdAB1AJUAdQB2AJYAdgB3AJcAdwB4AJgAeQCFAHoAegCGAHsAewCHAHwAfACIAH0AfQCJAH4AfgCKAH8AfwCLAIAAgACMAIEAgQCNAIIAggCOAIMAcgCxAHYAdgCxAHgAfQCBAL4AgQCDAL4AeACwAJkAgwCPAL0AIABuAIQAeQArAIUAHQCEAJMAkwCFACsAbwCQAIQAcACRAJAAcQCSAJEAcgCTAJIAcwCUAJMAdACVAJQAdQCWAJUAdgCXAJYAdwCYAJcAeACZAJgAegCFAIYAewCGAIcAfACHAIgAfQCIAIkAfgCJAIoAfwCKAIsAgACLAIwAgQCMAI0AggCNAI4AgwCOAI8AkwCGAIUAhACQAJEAhACRAJMAkQCSAJMAkwCHAIYAkwCIAIcAkwCJAIgAkwCKAIkAkwCLAIoAkwCMAIsAkwCNAIwAkwCOAI0AkwCPAI4AkwCUAJUAkwCVAJcAlQCWAJcAlwCYAJkAkwCXANYAlwCZANYAkwDSAI8ALACtAHIANgCbAKwASACaAJsANgCsAK0ASAC4AJoAmgCdAJsAmgCcAJ0AnACeAJ8AnACfAJ0AngCgAKEAoACiAKMAngChAJ8AoACjAKEAogCkAKUAogClAKMApACmAKcApACnAKUApgCpAKcApgCoAKkAqACqAKsAqACrAKkAqgDCAKsASAB9ALgAcgCtALEAeACxALAAfQC+ALgAgwC9AL4ArACbAJ0AmgC3AJwAnAC3AJ4ArACdAJ8ArACfAKEArAChAKMAngC3AKAAoAC3AKIAogC3AKQArACjAKUArAClAKcAmgC4ALcApAC3AKYArACnAKkArACpAKsApgC3AKgAqAC3AKoArQCuAK8ArQCvALQAsQC2ALIArQC0ALEArwCzALQAsQC0ALYAtAC1ALYAvAC6ALgAuAC6ALkAvAC4AL4AvAC7ALoAvAC+AMAAvgC/AMAAvADAAMEAqgC3AMYArADSAK0ArQDTAK4ArgDUAK8AsACxANUAsQCyANYAsgC2ANcArwDYALMAswDZALQAtQDbALYAtADaALUArACrANEAtwC4AMcAuAC5AMgAuQC6AMkAugC7AMoAvADLALsAvQDMAL4AwQDAAM8AvgDNAL8AvwDOAMAAvADBANAAwgDDAKsAqgDEAMIAxQCrAMMAwgDEAMMAxQDDAMQAmQCwANUAvQCPAMwA0gDMAI8AkwDWANIAmQDVANYAqgDGAMQA0QCrAMUArADRANIArQDSANMArgDTANQArwDUANgAsQDWANUAsgDXANYAtADZANoAswDYANkAtQDaANsAtgDbANcAtwDHAMYAuADIAMcAuQDJAMgAugDKAMkAvADQAMsAuwDLAMoAvgDMAM0AvwDNAM4AwADOAM8AwQDPANAA0QDFAMQA0gDEAMYA0QDEANIA0gDGAMcA0gDHAMgA0gDNAMwA0gDIAMkA0gDJAMoA0gDKAMsA0gDLANAA0gDQAM8A0gDPAM4A0gDOAM0A0gDUANMA0gDZANQA1gDXANsA0gDWANkA1ADZANgA1gDbANkA2QDbANoA"],"cup":["k+VIPueZez8AAAAAF/cGPxf3Bj8AAAAAiwKwPtXyPT8AAAAA3my0PdYznz8AAAAA9Yq1PIVbwj8AAAAAAAAAAGZm5j8AAAAA1fI9P4sCsD4AAAAA55l7P5PlSD4AAAAA1jOfP95stD0AAAAAhVvCP/WKtTwAAAAAZmbmPwAAAAAAAAAAZmbmP2Zm5j/NzMw/k+VIPueZez8AABBBF/cGPxf3Bj8AABBBiwKwPtXyPT8AABBB3my0PdYznz8AABBB9Yq1PIVbwj8AABBBAAAAAGZm5j8AABBB1fI9P4sCsD4AABBB55l7P5PlSD4AABBB1jOfP95stD0AABBBhVvCP/WKtTwAABBBZmbmPwAAAAAAABBBZmbmP2Zm5j8AABBBAAAAAGZmjkIAAAAA9Yq1PJL2jkIAAAAA3my0PTGDj0IAAAAAk+VIPswIkEIAAAAAiwKwPhqEkEIAAAAAF/cGPxLykEIAAAAA1fI9P/1PkUIAAAAA55l7P42bkUIAAAAA1jOfP+XSkUIAAAAAhVvCP6f0kUIAAAAAZmbmPwAAkkIAAAAAZmbmP2ZmjkLNzMw/AAAAAGZmjkIAABBB9Yq1PJL2jkIAABBB3my0PTGDj0IAABBBk+VIPswIkEIAABBBiwKwPhqEkEIAABBBF/cGPxLykEIAABBB1fI9P/1PkUIAABBB55l7P42bkUIAABBB1jOfP+XSkUIAABBBhVvCP6f0kUIAABBBZmbmP2ZmjkIAABBBZmbmPwAAkkIAABBBzcwMQgAAAAAAAAAAJO0NQvWKtTwAAAAAYQYPQt5stD0AAAAAmBEQQpPlSD4AAAAANQgRQosCsD4AAAAAJOQRQhf3Bj8AAAAA+58SQtXyPT8AAAAAGjcTQueZez8AAAAAyqUTQtYznz8AAAAAT+kTQoVbwj8AAAAAAAAUQmZm5j8AAAAAzcwMQmZm5j/NzMw/zcwMQgAAAAAAABBBzcwMQmZm5j8AABBBJO0NQvWKtTwAABBBYQYPQt5stD0AABBBmBEQQpPlSD4AABBBNQgRQosCsD4AABBBJOQRQhf3Bj8AABBB+58SQtXyPT8AABBBGjcTQueZez8AABBByqUTQtYznz8AABBBT+kTQoVbwj8AABBBAAAUQmZm5j8AABBBzcwMQgAAkkIAAAAAJO0NQqf0kUIAAAAAYQYPQuXSkUIAAAAAmBEQQo2bkUIAAAAANQgRQv1PkUIAAAAAAAAUQmZmjkIAAAAAT+kTQpL2jkIAAAAAyqUTQjGDj0IAAAAA+58SQhqEkEIAAAAAJOQRQhLykEIAAAAAGjcTQswIkEIAAAAAzcwMQmZmjkLNzMw/zcwMQmZmjkIAABBBzcwMQgAAkkIAABBBJO0NQqf0kUIAABBBYQYPQuXSkUIAABBBmBEQQo2bkUIAABBBNQgRQv1PkUIAABBBAAAUQmZmjkIAABBBT+kTQpL2jkIAABBByqUTQjGDj0IAABBB+58SQhqEkEIAABBBJOQRQhLykEIAABBBGjcTQswIkEIAABBB","AAAHAAEAAAABAAIAAAADAAQAAQAHAAYABwAJAAgAAAACAAwAAQAOAAIAAAAPAAMAAwAQAAQABAARAAUAAQAGAA0ABgAHABIABwAIABMACAAJABQACQAKABUAAAAEABgABAAFABgAAAAYAAcABwAwAAkACQAwAAoACgAwABYACwAXADsABwAYADQAAAAMAA8AAgAOAAwAAQANAA4AAwAPABAABAAQABEABgASAA0ABwATABIACAAUABMACQAVABQACgAWABUADAANABMADAAOAA0ADAAQAA8ADQASABMAEwAUABUABQARACQACwAuABcADAAkABAAEAAkABEADAATACQAEwAXAC4AEwAVADwAFQAWADwAEwBBABcABQAkABgACwAjAC4AGAAZABoAGAAaABwAGgAbABwAHAAdAB4AHAAeACAAHgAfACAAIAAhACIAGAAlABkAGQAmABoAGgAnABsAGwAoABwAHAApAB0AHQAqAB4AHgArAB8AHwAsACAAIAAtACEAIQAvACIACwBTACMAGAAcAEkAHAAgAEkAIAAiAEkAEwAuACQAGAAkACUAGQAlACYAGgAmACcAGwAnACgAHAAoACkAHQApACoAHgAqACsAHwArACwAIAAsAC0AIQAtAC8AJAAmACUAJAAoACYAJgAoACcAKAAqACkAKAAsACoAKgAsACsALAAvAC0AIgAvAFUAIwBUAC4AJABWACgAJAAuAFYAKABWACwALABWAC8ABwA0ADAACwA7AFMAMAAyADEAMAA0ADIAMgA0ADMANAA2ADUANAA4ADYANgA4ADcAOAA6ADkAMAAxADwAMQAyAD4AMgAzAD8AMwA0AEAANAA1AEEANQA2AEIANgA3AEMANwA4AEQAOAA5AEUAOQA6AEYANABOADgAOABOADoAOgBNAEcAOwA9AFMAFgAwADwAOwAXAD0AEwA8AEEAQQA9ABcAMQA+ADwAMgA/AD4AMwBAAD8ANABBAEAANQBCAEEANgBDAEIANwBEAEMAOABFAEQAOQBGAEUAOgBHAEYAPAA+AD8APAA/AEEAPwBAAEEAQQBCAEMAQQBDAEUAQwBEAEUARQBGAEcAQQBWAD0AQQBFAFsARQBHAFsAGABJADQAIgBIAEkAIgBVAEgAIwBTAFQANABJAE4AOgBOAE0ASQBKAEsASQBLAFEASQBRAE4ASwBMAFEATgBSAE8AUABSAFEATgBRAFIASABWAEkASQBXAEoASgBYAEsASwBZAEwATABeAFEATQBOAFoATgBPAFsATwBSAFwAUABRAF0AUABfAFIAVgAuAFQALwBWAFUARwBNAFoAUwA9AFQAVgBUAD0AQQBbAFYARwBaAFsASABVAFYASQBWAFcASgBXAFgASwBYAFkATABZAF4ATgBbAFoATwBcAFsAUQBeAF0AUABdAF8AUgBfAFwAVgBYAFcAVgBeAFgAVgBbAF4AWABeAFkAWwBcAF8AXQBeAF8AWwBfAF4A"],"stack":["AAAAAAAAAAAAAAAAAAAAAAAAAADsUThBAAAAAAAAiEIAAAAAAAAAAAAAiELsUThBAABAQgAAAAAAAAAAAABAQgAAAADsUThBAABAQgAAiEIAAAAAAABAQgAAiELsUThB","AQAAAAQAAgAEAAAAAQADAAAAAwABAAUAAwACAAAAAwAHAAIABQAEAAYABQABAAQABgAEAAIABwAGAAIABwADAAUABwAFAAYA"],"_slice1":["AACAPwAADEIAAAAAMzMzQAAADELNzMw/AACAPwAADEIAAJBBMzMzQAAADEIAAJBBAACAP2ZmkkIAAAAALNaCP5L2kkIAAAAAzkaLPzGDk0IAAAAAshyZP8wIlEIAAAAAowCsPxqElEIAAAAAjHvDPxLylEIAAAAAavneP/1PlUIAAAAA88z9P42blUIAAAAA65kPQOXSlUIAAAAAwy0hQKf0lUIAAAAAMzMzQAAAlkIAAAAAMzMzQJqZkULNzMw/44MzQKO5kULNzMw/9XM0QOPYkULNzMw/gP01QJT2kULNzMw/1BY4QPoRkkLNzMw/tLI6QGoqkkLNzMw/scA9QEk/kkLNzMw/hy1BQBRQkkLNzMw/oONEQGBckkLNzMw/l8tIQOFjkkLNzMw/zcxMQGZmkkLNzMw/AMCaQWZmkkJmZtI/mlmSQWZmkkIzM/8/MzOWQWZmkkIzM+M/AMCaQQAAlkJmZtI/mlmSQQAAlkIzM/8/MzOWQQAAlkIzM+M/AACgQWZmkkLNzMw/AACgQQAAlkLNzMw/AMCMQWZmkkJmZixAAACLQWZmkkIzM0tAAMCMQQAAlkJmZixAAACLQQAAlkIzM0tAM/OJQWZmkkKamW9AmpmJQWZmkkLNzIxAM/OJQQAAlkKamW9AmpmJQQAAlkLNzIxAMzOPQWZmkkIzMxNAMzOPQQAAlkIzMxNAAACAP2ZmkkIAAJBBLNaCP5L2kkIAAJBBzkaLPzGDk0IAAJBBshyZP8wIlEIAAJBBowCsPxqElEIAAJBBjHvDPxLylEIAAJBBavneP/1PlUIAAJBB88z9P42blUIAAJBB65kPQOXSlUIAAJBBwy0hQKf0lUIAAJBBMzMzQJqZkUIAAJBB44MzQKO5kUIAAJBB9XM0QOPYkUIAAJBBgP01QJT2kUIAAJBB1BY4QPoRkkIAAJBBtLI6QGoqkkIAAJBBscA9QEk/kkIAAJBBhy1BQBRQkkIAAJBBoONEQGBckkIAAJBBl8tIQOFjkkIAAJBBzcxMQGZmkkIAAJBBMzMzQAAAlkIAAJBBmpmJQWZmkkJmZoJBmpmJQQAAlkJmZoJBAAB4QWZmkkIAAJBBAAB4QQAAlkIAAJBBAABcQgAADEIAAAAAzcxUQgAADELNzMw/zcxUQgAADEIAAJBBAABcQgAADEIAAJBBAAAQQmZmkkLNzMw/AAAQQgAAlkLNzMw/AKASQmZmkkJmZtI/ZuYUQmZmkkIzM+M/M9MWQmZmkkIzM/8/AKASQgAAlkJmZtI/ZuYUQgAAlkIzM+M/M9MWQgAAlkIzM/8/ZmYYQmZmkkIzMxNAZmYYQgAAlkIzMxNAAKAZQmZmkkJmZixAAIAaQmZmkkIzM0tAAKAZQgAAlkJmZixAAIAaQgAAlkIzM0tAZgYbQmZmkkKamW9AMzMbQmZmkkLNzIxAZgYbQgAAlkKamW9AMzMbQgAAlkLNzIxAzcxUQgAAlkIAAAAAAABcQmZmkkIAAAAAT+lbQpL2kkIAAAAAJO1VQqf0lUIAAAAAYQZXQuXSlUIAAAAAmBFYQo2blUIAAAAAyqVbQjGDk0IAAAAAGjdbQswIlEIAAAAA+59aQhqElEIAAAAANQhZQv1PlUIAAAAAJORZQhLylEIAAAAAzcxUQpqZkULNzMw/9SNUQkk/kkLNzMw/1VRUQmoqkkLNzMw/wsdUQqO5kULNzMw/wbhUQuPYkULNzMw/k35UQvoRkkLNzMw/KKBUQpT2kULNzMw/MzNTQmZmkkLNzMw/R3NTQuFjkkLNzMw/xrFTQmBckkLNzMw/KO1TQhRQkkLNzMw/MzMbQmZmkkJmZoJBMzMbQgAAlkJmZoJBAAAiQmZmkkIAAJBBAAAiQgAAlkIAAJBBzcxUQpqZkUIAAJBB9SNUQkk/kkIAAJBB1VRUQmoqkkIAAJBBwsdUQqO5kUIAAJBBwbhUQuPYkUIAAJBBk35UQvoRkkIAAJBBKKBUQpT2kUIAAJBBMzNTQmZmkkIAAJBBR3NTQuFjkkIAAJBBxrFTQmBckkIAAJBBKO1TQhRQkkIAAJBBzcxUQgAAlkIAAJBBAABcQmZmkkIAAJBBT+lbQpL2kkIAAJBBJO1VQqf0lUIAAJBBYQZXQuXSlUIAAJBBmBFYQo2blUIAAJBByqVbQjGDk0IAAJBBGjdbQswIlEIAAJBB+59aQhqElEIAAJBBNQhZQv1PlUIAAJBBJORZQhLylEIAAJBB","AAABAAIABAAAAAIARwABAAAADwABAEcAAgABAAMANgADAAEALAACAAMADwA2AAEABAAFAAYABAAGAAgABgAHAAgACAAJAAoACAAKAAwACgALAAwADAANAA4ADwARABAADwATABEAEQATABIAEwAVABQAEwAXABUAFQAXABYAFwAZABgADwAgABMAEwAgABcAFwAgABkADgAdACEADgAkACsADgAlACQAGQAaABwAGQAgABoAGQAbACoAGQAcABsAGQAqACIADgAeAB8ADgAfAB0ADgArAB4AGQAiACMAGQAjACYAGQAmACcADgAoACUADgApACgABAAtAAUABQAuAAYABgAvAAcABwAwAAgACAAxAAkACQAyAAoACgAzAAsACwA0AAwADAA1AA0ADQBBAA4ADwAQADcAEAARADgAEQASADkAEgATADoAEwAUADsAFAAVADwAFQAWAD0AFgAXAD4AFwAYAD8AGAAZAEAADgBBACkAGQAnAEQABABfAAAADwBHACAABAAIAF8ACAAMAF8ADAAOAF8ADgAhAEsAGwAcAB8AGwAeACoAGwAfAB4AHgArACoAGgAdABwAHQAfABwAGgAgACEAGgAhAB0AIgAqACsAIgArACQAIgAkACMAIwAlACYAJAAlACMAJQAoACYAJgAoACcAKAApACcAIABLACEAJwApAEIABAACACwALAADADYABAAsAC0ABQAtAC4ABgAuAC8ABwAvADAACAAwADEACQAxADIACgAyADMACwAzADQADAA0ADUADQA1AEEADwA3ADYAEAA4ADcAEQA5ADgAEgA6ADkAEwA7ADoAFAA8ADsAFQA9ADwAFgA+AD0AFwA/AD4AGABAAD8AGQBEAEAAKQBBAEUALAAuAC0ALAAwAC4ALAA2ADcALAA3ADgALAA4ADkALAA5ADoALAA6ADsALAA7ADwALAA8AD0ALAA9AD4ALAA+AD8ALAA/AEAALgAwAC8AMAAyADEAMAA0ADIAMgA0ADMANABBADUALABFADAALABAAEUAMABFADQANABFAEEAQABEAEUAKQBDAEIAJwBCAEQAKQBFAEMAQgBDAEQAQwBFAEQARgBHAAAAXQBGAAAARwBGAEkARwBJAEgAggBJAEYAdgBHAEgAdgBIAEkAXQAAAF4AXwBeAAAADgBLAFwAIABKAEsADgBcAF8AIABvAEoASgBPAEsASgBMAE8ATABNAFAATABQAE8ATQBOAFEATgBSAFMATQBRAFAATgBTAFEAUgBUAFYAUgBWAFMAVABVAFcAVABXAFYAVQBaAFcAVQBYAFoAWABZAFsAWABbAFoAWQByAFsAIABHAG8AZwBqAEcAbwBHAGoAXQCCAEYAZwBHAHYASwBPAFwASgBuAEwATABuAE0ATQBuAE4ATgBuAFIAUgBuAFQATwBQAFwAUABRAFwAUQBTAFwAUwBWAFwAVgBXAFwASgBvAG4AVABuAFUAVQBuAFgAWABuAFkAVwBaAFwAWgBbAFwAXwBgAGEAXwBhAGYAXwBmAF4AXgBmAGMAXgBjAGIAZgBkAGMAYQBlAGYAbwBqAGkAcQBpAGgAagBrAG0AaQBqAG0AaQBtAGwAbwBxAHAAbwBpAHEAWQBuAH0AXQBeAIIAXgBiAIMAXACEAF8AXwCFAGAAYACGAGEAYgBjAIcAZACIAGMAZgCJAGQAZQCLAGYAYQCKAGUAWwCBAFwAaABpAHgAZwB2AGoAagB5AGsAawB6AG0AbQB8AGwAaQBsAHsAbgBvAH4AbwBwAH8AcABxAIAAcQBoAHcAWwByAHMAWQB0AHIAWwBzAHUAcgB0AHMAcwB0AHUAdgBJAIQAggCDAEkAhABJAIMAWQB9AHQAWwB1AIEAXACBAIQAXgCDAIIAYgCHAIMAXwCEAIUAYACFAIYAYQCGAIoAYwCIAIcAZACJAIgAZQCKAIsAZgCLAIkAaQB7AHgAaAB4AHcAagB2AHkAawB5AHoAbQB6AHwAbAB8AHsAbgB+AH0AbwB/AH4AcACAAH8AcQB3AIAAdACBAHUAdAB9AIQAdACEAIEAdgCEAHkAeQCEAHoAdwB4AIQAfACEAHsAegCEAHwAeAB7AIQAfQB+AIQAfgB/AIQAfwCAAIQAgAB3AIQAhACGAIUAhACLAIYAhACDAIsAgwCIAIsAgwCHAIgAiwCIAIkAhgCLAIoA"],"_slice2":["AABgQgAADEIAAAAAMzNnQgAADELNzMw/AABgQgAADEIAABBBMzNnQgAADEIAABBBAABgQmZmkkIAAAAAsRZgQpL2kkIAAAAANlpgQjGDk0IAAAAA5shgQswIlEIAAAAABWBhQhqElEIAAAAA3BtiQhLylEIAAAAAy/diQv1PlUIAAAAAaO5jQo2blUIAAAAAn/lkQuXSlUIAAAAA3BJmQqf0lUIAAAAAMzNnQgAAlkIAAAAAMzNnQmZmkkLNzMw/AABgQmZmkkIAABBBsRZgQpL2kkIAABBBNlpgQjGDk0IAABBB5shgQswIlEIAABBBBWBhQhqElEIAABBB3BtiQhLylEIAABBBy/diQv1PlUIAABBBaO5jQo2blUIAABBBMzNnQmZmkkIAABBBn/lkQuXSlUIAABBB3BJmQqf0lUIAABBBMzNnQgAAlkIAABBBAAC6QgAADEIAAAAAZma2QgAADELNzMw/Zma2QgAADEIAABBBAAC6QgAADEIAABBBZma2QgAAlkIAAAAAkva2Qqf0lUIAAAAAMYO3QuXSlUIAAAAAAAC6QmZmkkIAAAAAp/S5QpL2kkIAAAAAzAi4Qo2blUIAAAAAGoS4Qv1PlUIAAAAA/U+5QhqElEIAAAAAjZu5QswIlEIAAAAA5dK5QjGDk0IAAAAAEvK4QhLylEIAAAAAZma2QmZmkkLNzMw/Zma2QmZmkkIAABBBZma2QgAAlkIAABBBkva2Qqf0lUIAABBBMYO3QuXSlUIAABBBAAC6QmZmkkIAABBBp/S5QpL2kkIAABBBzAi4Qo2blUIAABBBGoS4Qv1PlUIAABBB/U+5QhqElEIAABBBjZu5QswIlEIAABBB5dK5QjGDk0IAABBBEvK4QhLylEIAABBB","AAABAAIABAAAAAIAAAAdAAEADwABAB0AAgABAAMAGAADAAEAEAACAAMADwAYAAEABAAFAAYABAAGAAgABgAHAAgACAAJAAoACAAKAAwACgALAAwADAANAA4ABAARAAUABQASAAYABgATAAcABwAUAAgACAAVAAkACQAWAAoACgAXAAsACwAZAAwADAAaAA0ADQAbAA4ABAAhAAAABAAIACEACAAMACEADAAOACEABAACABAAEAADABgABAAQABEABQARABIABgASABMABwATABQACAAUABUACQAVABYACgAWABcACwAXABkADAAZABoADQAaABsAEAASABEAEAAUABIAEgAUABMAFAAWABUAFAAZABYAFgAZABcAGQAbABoADgAbAC0ADwAsABgAEAAuABQAEAAYAC4AFAAuABkAGQAuABsAHQAAABwAIwAcAAAAHQAcAB8AHQAfAB4AMAAfABwALAAdAB4ALAAeAB8AIQAkAAAAIwAAACQADwAdACsADgAgACEADgAtACAADwArACwAIwAwABwAKwAdACwAIQAiACUAIQAqACQAIQAlACoAJQAmACoAJwAoACoAJAAqACgAJAAoACkAIAAuACEAIQAvACIAIwAkADAAJAApADEAIgAyACUAJgA3ACoAJQAzACYAJwAqADQAKQAoADYAJwA1ACgAGAAsAC4AGwAuAC0ALAAfAC4AMAAxAB8ALgAfADEAIAAtAC4AIQAuAC8AIgAvADIAJAAxADAAKQA2ADEAJQAyADMAJgAzADcAJwA0ADUAKAA1ADYAKgA3ADQALgAyAC8ALgAxADcALgA3ADIAMgA3ADMANAA3ADUAMQA1ADcAMQA2ADUA"],"_slice3":["AABgQgAADEIAABBBMzNnQgAADEKamSlBAABgQgAADEIAAJBBMzNnQgAADEIAAJBBAABgQmZmkkIAABBBsRZgQpL2kkIAABBBNlpgQjGDk0IAABBB5shgQswIlEIAABBBBWBhQhqElEIAABBB3BtiQhLylEIAABBBy/diQv1PlUIAABBBaO5jQo2blUIAABBBn/lkQuXSlUIAABBB3BJmQqf0lUIAABBBMzNnQgAAlkIAABBBMzNnQmZmkkKamSlBAABgQmZmkkIAAJBBsRZgQpL2kkIAAJBBNlpgQjGDk0IAAJBB5shgQswIlEIAAJBBBWBhQhqElEIAAJBB3BtiQhLylEIAAJBBy/diQv1PlUIAAJBBaO5jQo2blUIAAJBBMzNnQmZmkkIAAJBBn/lkQuXSlUIAAJBB3BJmQqf0lUIAAJBBMzNnQgAAlkIAAJBBAAC6QgAADEIAABBBZma2QgAADEKamSlBZma2QgAADEIAAJBBAAC6QgAADEIAAJBBZma2QgAAlkIAABBBkva2Qqf0lUIAABBBMYO3QuXSlUIAABBBAAC6QmZmkkIAABBBp/S5QpL2kkIAABBBzAi4Qo2blUIAABBBGoS4Qv1PlUIAABBB/U+5QhqElEIAABBBjZu5QswIlEIAABBB5dK5QjGDk0IAABBBEvK4QhLylEIAABBBZma2QmZmkkKamSlBZma2QmZmkkIAAJBBZma2QgAAlkIAAJBBkva2Qqf0lUIAAJBBMYO3QuXSlUIAAJBBAAC6QmZmkkIAAJBBp/S5QpL2kkIAAJBBzAi4Qo2blUIAAJBBGoS4Qv1PlUIAAJBB/U+5QhqElEIAAJBBjZu5QswIlEIAAJBB5dK5QjGDk0IAAJBBEvK4QhLylEIAAJBB","AAABAAIABAAAAAIAAAAdAAEADwABAB0AAgABAAMAGAADAAEAEAACAAMADwAYAAEABAAFAAYABAAGAAgABgAHAAgACAAJAAoACAAKAAwACgALAAwADAANAA4ABAARAAUABQASAAYABgATAAcABwAUAAgACAAVAAkACQAWAAoACgAXAAsACwAZAAwADAAaAA0ADQAbAA4ABAAhAAAABAAIACEACAAMACEADAAOACEABAACABAAEAADABgABAAQABEABQARABIABgASABMABwATABQACAAUABUACQAVABYACgAWABcACwAXABkADAAZABoADQAaABsAEAASABEAEAAUABIAEgAUABMAFAAWABUAFAAZABYAFgAZABcAGQAbABoADgAbAC0ADwAsABgAEAAuABQAEAAYAC4AFAAuABkAGQAuABsAHQAAABwAIwAcAAAAHQAcAB8AHQAfAB4AMAAfABwALAAdAB4ALAAeAB8AIQAkAAAAIwAAACQADwAdACsADgAgACEADgAtACAADwArACwAIwAwABwAKwAdACwAIQAiACUAIQAqACQAIQAlACoAJQAmACoAJwAoACoAJAAqACgAJAAoACkAIAAuACEAIQAvACIAIwAkADAAJAApADEAIgAyACUAJgA3ACoAJQAzACYAJwAqADQAKQAoADYAJwA1ACgAGAAsAC4AGwAuAC0ALAAfAC4AMAAxAB8ALgAfADEAIAAtAC4AIQAuAC8AIgAvADIAJAAxADAAKQA2ADEAJQAyADMAJgAzADcAJwA0ADUAKAA1ADYAKgA3ADQALgAyAC8ALgAxADcALgA3ADIAMgA3ADMANAA3ADUAMQA1ADcAMQA2ADUA"],"_patch0":["AABcQgAAAEAAAAAAAABcQgAAAEAAABBBAABcQgAAlkIAAAAAAABcQgAAlkIAABBBAABgQgAAAEAAAAAAAABgQgAAAEAAABBBAABgQgAAlkIAAAAAAABgQgAAlkIAABBB","AQAAAAQAAgAEAAAAAQADAAAAAwABAAUAAwACAAAAAwAHAAIABQAEAAYABQABAAQABgAEAAIABwAGAAIABwADAAUABwAFAAYA"]},"parts":{"deck":{"name":"Card holder","color":"376860","hint":"24 cards","printing":"","notes":"","qty":1,"size":"54 × 73 × 18","vol":12.906,"children":[{"k":"stack","t":[3.0,2.5,1.6],"id":"stack","c":"ead9b8"}]},"cup":{"name":"Token tray","color":"bb834f","hint":"One tray for tiles and one for gems","printing":"Open side up","notes":"","qty":2,"size":"37 × 73 × 9","vol":7.131}},"instances":{"deck":{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0},"Tiles":{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0},"Gems":{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"876337"}},"views":{"open":{"label":"Assembly","variants":[{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"876337"}],"title":"Pocket game","summary":"Drag to rotate. Double-click a part to inspect it.","measure":"96 × 77 × 21 mm","detail":"","angle":[-25.0,45.0],"outline":true,"loaded":true,"key":"deck"}]},"pack":{"label":"Pack","variants":[{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"876337"}],"title":"Packing sequence","summary":"","measure":"96 × 77 × 21 mm","detail":"","angle":[-25.0,45.0],"steps":[{"level":0,"label":"Base","summary":"Place the deck and tile tray side by side."},{"level":1,"label":"Gems","summary":"Stack the gem tray directly above the tiles."}],"outline":true,"key":"deck"}]},"explode":{"label":"Explode","variants":[{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0,"travel":[0,0,0]},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0,"travel":[0,0,0]},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"876337","travel":[0,0,1]}],"title":"Exploded assembly","summary":"Move the slider to separate the layers.","measure":"","detail":"","angle":[-27.0,22.0],"max":18,"initial":9.0,"verb":"Gap","key":"deck"}]},"spread":{"label":"All parts","variants":[{"nodes":[{"k":"deck","t":[0.0,0.0,0.0],"id":"deck"},{"k":"cup","t":[59.99999999999999,0.0,0.0],"id":"Tiles"},{"k":"cup","t":[0.0,79.0,0.0],"id":"Gems","c":"876337"}],"title":"All parts","summary":"","measure":"3 instances","detail":"","angle":[-9.0,62.0],"key":"deck"}]},"motion":{"label":"Motion","variants":[{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"876337","motion":{"type":"translate","axis":[0.0,0.0,1.0],"pivot":[0.0,0.0,0.0]}}],"title":"Lift the top tray","summary":"Drag the slider to inspect travel. Check clearances separately.","measure":"","detail":"","angle":[-25.0,45.0],"choice":"Lift the top tray","key":"cup","max":22,"initial":11.0,"unit":"mm","verb":"Travel"}]},"desk":{"label":"Tabletop","variants":[{"nodes":[{"k":"deck","t":[0.0,0.0,0.0],"id":"deck","layer":0},{"k":"cup","t":[62.0,0.0,0.0],"id":"Tiles","layer":0},{"k":"cup","t":[107.0,0.0,0.0],"id":"Gems","layer":1,"c":"876337"}],"title":"Table setup","summary":"","measure":"","detail":"","angle":[-25.0,45.0],"loaded":true,"key":"deck"}]},"cut":{"label":"Sections","variants":[{"nodes":[{"k":"_slice1","t":[0.0,0.0,0.0],"id":"deck","owner":"deck","c":"376860"},{"k":"_slice2","t":[0.0,0.0,0.0],"id":"Tiles","owner":"cup","c":"bb834f"},{"k":"_slice3","t":[0.0,0.0,0.0],"id":"Gems","owner":"cup","c":"876337"}],"title":"Through the trays","summary":"Rotate to inspect the cut faces.","measure":"Cut at 35 mm","detail":"","angle":[180.0,-0.0],"choice":"Through the trays","key":"deck"}]},"fit":{"label":"Fit check","variants":[{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0,"c":"60817f"},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0,"c":"60817f"},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"60817f"}],"title":"Fit check","summary":"3 packed objects. Red identifies intersecting solids. Checks exclude illustrative contents and moving poses.","measure":"3 pairs · 0 flagged","detail":"Intersection threshold 0.0001 mm³. Verify tolerances on a physical print.","angle":[-25.0,45.0],"choice":"Summary","outline":true,"passed":true,"key":"deck"},{"nodes":[{"k":"deck","t":[1.0,2.0,0.0],"id":"deck","layer":0,"c":"327c72"},{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0,"c":"4a798e"},{"k":"_patch0","t":[0.0,0.0,0.0],"id":"Region","owner":"deck","c":"ffb600","marker":true}],"title":"Envelope clearance","summary":"Target ≥ 0.8 mm between projected bounds. A negative gap means the projections overlap.","measure":"X gap 1 mm","detail":"deck / Tiles","angle":[-25.0,45.0],"choice":"OK deck / Tiles","passed":true,"key":"deck"},{"nodes":[{"k":"cup","t":[56.0,2.0,0.0],"id":"Tiles","layer":0,"c":"327c72"},{"k":"cup","t":[56.0,2.0,9.0],"id":"Gems","layer":1,"c":"4a798e"}],"title":"Rim contact","summary":"Minimum 99.0%. Gold marks gaps at the interface. Contact area does not predict strength.","measure":"100.0% contact","detail":"Tiles / Gems","angle":[-25.0,45.0],"choice":"OK Tiles","passed":true,"key":"cup"}]},"part":{"label":"Inspect","variants":[{"nodes":[],"title":"Part inspector","summary":"Choose a part to inspect it.","measure":"","detail":"","angle":[-25.0,45.0],"key":"deck"}]}},"start":"open","fallback":"spread","tags":{},"box":[96.0,77.0,21.0],"files":{},"text":{},"chips":[["deck","Card holder"],["cup","Token tray"]]};
+/* Local, dependency-free orthographic CAD viewer. Geometry is the actual triangle mesh.
+   All working coordinates in mm, x right, y toward the observer, z up. */
+const I=[1,0,0,0,1,0,0,0,1], RAD=Math.PI/180;
+function decode(s,T){
+ const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',lut=new Uint8Array(128);
+ for(let i=0;i<64;i++)lut[chars.charCodeAt(i)]=i;
+ const b=new Uint8Array(s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0));
+ for(let j=0,i=0;i<s.length;i+=4){
+  let v=(lut[s.charCodeAt(i)]<<18)|(lut[s.charCodeAt(i+1)]<<12)|(lut[s.charCodeAt(i+2)]<<6)|lut[s.charCodeAt(i+3)];
+  b[j++]=v>>16;b[j++]=v>>8;b[j++]=v;
+ }
+ return new T(b.buffer)
+}
+const geo={};
+for(const [k,p] of Object.entries(DB.meshes)){
+ geo[k]={v:decode(p[0],Float32Array),f:decode(p[1],Uint16Array)}
+}
+/* Compose local meshes, attached contents and optional world-space motion.
+   Each scene compilation starts from immutable packed transforms. */
+function transformVector(r, v) {
+  return [0,1,2].map(i=>r[3*i]*v[0]+r[3*i+1]*v[1]+r[3*i+2]*v[2]);
+}
+function multiply(a,b) {
+  return I.map((_,i)=>{
+    const row=i-i%3,col=i%3;
+    return a[row]*b[col]+a[row+1]*b[col+3]+a[row+2]*b[col+6];
+  });
+}
+function movePose(row, n, value) {
+  if (!value) return;
+  const add=v=>row.t=row.t.map((x,i)=>x+value*v[i]);
+  if (n.travel) add(n.travel);
+  const m=n.motion;
+  if (!m) return;
+  if (m.type==='translate') return add(m.axis);
+  const [x,y,z]=m.axis, a=value*RAD, c=Math.cos(a),s=Math.sin(a),u=1-c;
+  const r=[c+x*x*u,x*y*u-z*s,x*z*u+y*s, y*x*u+z*s,c+y*y*u,y*z*u-x*s,
+           z*x*u-y*s,z*y*u+x*s,c+z*z*u];
+  row.r=multiply(r,row.r);
+  row.t=transformVector(r,row.t.map((v,i)=>v-m.pivot[i])).map((v,i)=>v+m.pivot[i]);
+}
+function sceneSpec(o) {
+  const views=DB.views[o.mode||DB.start].variants;
+  return views[o.variant??0];
+}
+function makeScene(o) {
+  const spec=sceneSpec(o), result=[];
+  const nodes=o.mode==='part'?[{k:o.key,id:o.key,t:[0,0,0]}]:spec.nodes;
+  const step=spec.steps?.[o.layer??0];
+  const lift=o.lift??spec.initial??0;
+  for(const n of nodes) {
+    if(step && n.layer>step.level || n.board && o.boards===false && nodes.some(q=>!q.board&&(!step||q.layer<=step.level)) ||
+       n.highlight && o.extra===false || o.region && !n.marker) continue;
+    const p=DB.parts[n.k], id=n.id, owner=n.owner??n.k;
+    const row={id,k:n.k,t:n.t,r:n.r||I,c:n.c||p?.color||'ac936e',scale:n.scale||null,owner};
+    movePose(row,n,lift);
+    result.push(row);
+    if(!(o.loaded??spec.loaded))continue;
+    for(const child of n.children??p?.children??[]) {
+      const t=transformVector(row.r,child.t).map((v,i)=>row.t[i]+v);
+      const item={id,k:child.k,t,c:child.c||DB.parts[child.k]?.color||row.c,
+        r:child.r?multiply(row.r,child.r):row.r,scale:child.scale||null,owner};
+      movePose(item,child,lift);
+      result.push(item);
+    }
+  }
+  if(!result.length)throw Error("No visible objects in this scene");
+  return result;
+}
+function compile(opts){
+ const objects=makeScene(opts),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(let o of objects){
+   const geom=geo[o.k],r=o.r, sz=o.scale||[1,1,1],v=geom.v, out=new Float32Array(v.length);
+   o.f=geom.f;o.pos=out;o.rgb=[0,2,4].map(i=>parseInt(o.c.slice(i,i+2),16));
+   o.low=[1e4,1e4,1e4];o.high=[-1e4,-1e4,-1e4];
+   for(let i=0;i<v.length;i+=3){
+     const x=v[i]*sz[0],y=v[i+1]*sz[1],z=v[i+2]*sz[2];
+     for(let j=0;j<3;j++){
+       const t=out[i+j]=x*r[3*j]+y*r[3*j+1]+z*r[3*j+2]+o.t[j];
+       if(t<o.low[j])o.low[j]=t;if(t>o.high[j])o.high[j]=t
+     }
+   }
+   for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],o.low[j]);hi[j]=Math.max(hi[j],o.high[j])}
+   o.buf=new Float32Array(out.length)
+ }
+ return {objects,lo,hi,mid:lo.map((a,i)=>(a+hi[i])*.5)}
+}
+function lens(scene,yaw,elev){
+ let a=yaw*RAD,b=elev*RAD,c=Math.cos(a),s=Math.sin(a),u=Math.sin(b),v=Math.cos(b);
+ const R=[c,s,0,-s*u,c*u,-v,-s*v,c*v,u],m=scene.mid;
+ let w=0,h=0,span=0;
+ for(let o of scene.objects){
+   const x=o.pos;
+   for(let i=0;i<x.length;i+=3){
+     let dx=x[i]-m[0],dy=x[i+1]-m[1],dz=x[i+2]-m[2];
+     w=Math.max(w,Math.abs(c*dx+s*dy));h=Math.max(h,Math.abs(R[3]*dx+R[4]*dy-v*dz));span=Math.max(span,Math.abs(R[6]*dx+R[7]*dy+u*dz))
+   }
+ }
+ return {R,w:2*w,h:2*h,span}
+}
+function fit(sc,W,H,yaw,elev){
+ const v=lens(sc,yaw,elev);return Math.min(W/v.w,H/v.h)*.90
+}
+// Orthographic z-buffer. Every pixel stores the frontmost part for picking.
+function render(sc,w,h,view,fast=false){
+ const n=w*h, pixels=new Uint8ClampedArray(4*n),ids=new Uint16Array(n),dep=new Float32Array(n),shade=new Float32Array(n);
+ const nx=new Float32Array(n),ny=new Float32Array(n);
+ dep.fill(-1e6);
+ const a=view.yaw*RAD,b=view.elev*RAD,c=Math.cos(a),s=Math.sin(a),u=Math.sin(b),v=Math.cos(b);
+ const scale=view.zoom,xc=w*.5+(view.x||0),yc=h*.5+(view.y||0),m=sc.mid;
+ for(let num=0;num<sc.objects.length;num++){
+   const o=sc.objects[num],p=o.pos,g=o.buf,f=o.f;
+   for(let i=0;i<p.length;i+=3){
+     const x=(p[i]-m[0])*scale,y=(p[i+1]-m[1])*scale,z=(p[i+2]-m[2])*scale,r=-s*x+c*y;
+     g[i]=xc+c*x+s*y;g[i+1]=yc+u*r-v*z;g[i+2]=v*r+u*z
+   }
+   for(let j=0;j<f.length;j+=3){
+     const i=f[j]*3,k=f[j+1]*3,l=f[j+2]*3;
+     const x=g[i],y=g[i+1],z=g[i+2],bx=g[k],by=g[k+1],ex=g[l],ey=g[l+1];
+     const ax=bx-x,ay=by-y,dx=ex-x,dy=ey-y,det=ax*dy-ay*dx;
+     if(det<=.000001)continue;
+     const x0=Math.max(0,Math.ceil(Math.min(x,bx,ex))),x1=Math.min(w-1,Math.floor(Math.max(x,bx,ex)));
+     const y0=Math.max(0,Math.ceil(Math.min(y,by,ey))),y1=Math.min(h-1,Math.floor(Math.max(y,by,ey)));
+     if(x0>x1||y0>y1)continue;
+     const az=g[k+2]-z,dz=g[l+2]-z,xx=ay*dz-dy*az,yy=dx*az-ax*dz;
+     const len=1/Math.sqrt(xx*xx+yy*yy+det*det),X=xx*len,Y=yy*len,Z=det*len;
+     const light=.58+.31*Math.max(0,-.53*X-.52*Y+.67*Z)+.21*Math.abs(-v*Y+u*Z)+.07*Math.max(0,.88*X-.4*Y+.1*Z);
+     const zx=-xx/det,zy=-yy/det;
+     for(let row=y0;row<=y1;row++){
+       let t1=(x0-x)*dy-(row-y)*dx,t2=(row-y)*ax-(x0-x)*ay,D=z+zx*(x0-x)+zy*(row-y),ii=w*row+x0;
+       for(let col=x0;col<=x1;col++,ii++,t1+=dy,t2-=ay,D+=zx){
+         if(t1<-.00002||t2<-.00002||t1+t2>det+.00002||D<dep[ii])continue;
+         ids[ii]=num+1;dep[ii]=D;shade[ii]=light;nx[ii]=X;ny[ii]=Y
+       }
+     }
+   }
+ }
+ const step=Math.max(1,Math.round(Math.min(w,h)/860)), samples=[];
+ for(let r of [2,5,12,25]){
+   for(let j=0;j<8;j++){
+     const u=Math.round(r*step*Math.cos(j*.785398)),v=Math.round(r*step*Math.sin(j*.785398));
+     samples.push([v*w+u,u,v,1/(r*step)])
+   }
+ }
+ const colors=sc.objects.map(t=>view.pick===t.id?[255,181,86]:t.rgb);
+ for(let i=0,j=0;i<n;i++,j+=4){
+   let id=ids[i];if(!id)continue;
+   let factor=shade[i],edge=0,hilite=0;
+   if(!fast){
+     const d=dep[i],X=nx[i],Y=ny[i],Z=Math.sqrt(Math.max(0,1-X*X-Y*Y));
+     let oc=0;
+     for(let n=0;n<samples.length;n++){
+       const [off,dx,dy,iv]=samples[n],o=i+off,dd=dep[o]-d;
+       if(!ids[o]){if(n<8)edge+=.035;continue}
+       if(n<8&&(ids[o]!=id||Math.abs(dd)>6*step||Math.abs(X-nx[o])+Math.abs(Y-ny[o])>.25)){
+         if(dd<0)hilite+=.036;else edge+=.042
+       }
+       if(dd>0&&dd*iv<18){
+         let occ=(X*dx+Y*dy+Z*dd)*iv;
+         if(occ>.12)oc+=Math.min(1,occ*.68)/(1+dd*iv*.10)
+       }
+     }
+     factor*=1-.035*oc-edge
+   }
+   const rgb=colors[id-1];
+   pixels[j]=rgb[0]*factor+hilite*147;pixels[j+1]=rgb[1]*factor+hilite*142;pixels[j+2]=rgb[2]*factor+hilite*125;pixels[j+3]=255
+ }
+ return {pixels,ids,w,h}
+}
+
+(()=>{
+'use strict';
+const $=s=>document.getElementById(s),stage=$('stage'),canvas=$('view'),ctx=canvas.getContext('2d',{alpha:true});
+const opts={mode:DB.start,key:Object.keys(DB.parts)[0]};
+let scene,frame,zoom=1,yaw=-10,elev=60,panX=0,panY=0,fitZoom=1,selected='',waiting=false,settle=null;
+const modesBtns=Array.from(document.querySelectorAll('button[data-mode]'));
+const tags=DB.tags;
+const mark=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const viewSize=()=>[Math.max(64,stage.clientWidth),Math.max(64,stage.clientHeight)];
+const partMode=()=>opts.mode==='part';
+const camera=()=>partMode()&&DB.parts[opts.key].angle||sceneSpec(opts).angle;
+const txt=(key,fallback)=>DB.text[key]??fallback;
+const mobileFocus=()=>{if(innerWidth<=900)document.querySelector('.viewport').scrollIntoView({block:'start'})};
+function partInfo(){
+ const k=opts.key,p=DB.parts[k],qty=p.qty,qtyLabel=qty+(qty===1?' pc':' pcs');
+ $('parts').value=k;
+ $('objectName').textContent=(selected?selected+' ':'')+p.name;
+ const role=DB.instances[selected]?.role;
+ $('partText').textContent=[role||p.hint,p.size+' mm',p.notes].filter(Boolean).join('. ');
+ $('printHint').textContent=[p.printing,p.sample?'Optional':qtyLabel].filter(Boolean).join(' / ');
+ $('get').hidden=!Object.hasOwn(DB.files,k);
+ if(Object.hasOwn(DB.files,k))$('get').href=DB.files[k];
+ if(partMode()){
+    $('sceneName').textContent=p.name;
+    $('measure').textContent=p.size+' mm';
+    $('metric').textContent=txt('volume','Solid volume ')+p.vol+' cm³ · '+(p.sample?'Sample':'Qty '+qtyLabel);
+ }
+ $('one').textContent=partMode()?txt('all','Show all parts'):txt('isolate','Isolate part');
+}
+function stepbutton(text,lit,fn){
+ const b=document.createElement('button');b.textContent=text;mark(b,lit);b.onclick=fn;$('path').appendChild(b)
+}
+function panel(){
+ const mode=opts.mode,v=DB.views[mode],s=sceneSpec(opts);
+ const nodes=partMode()?[{k:opts.key}]:s.nodes;
+ const hasContents=nodes.some(n=>(n.children??DB.parts[n.k]?.children)?.length);
+ modesBtns.forEach(b=>mark(b,b.dataset.mode===mode));
+ $('serial').textContent=String(Object.keys(DB.views).indexOf(mode)+1).padStart(2,'0')+' / '+mode.toUpperCase();
+ $('sceneName').textContent=s.title||v.label;
+ $('summary').textContent=s.summary;
+ $('measure').textContent=s.measure;
+ $('measure').parentElement && ($('measure').parentElement.hidden=!(s.measure||s.detail||s.steps||partMode()));
+ $('metric').textContent=s.detail;
+ $('loaded').checked=opts.loaded;
+ $('boards').checked=opts.boards;
+ $('extra').checked=opts.extra;
+ $('region').checked=opts.region;
+ $('regionbox').hidden=!nodes.some(n=>n.marker);
+ $('loadbox').hidden=!hasContents||!!s.hideContents;
+ $('extrabox').hidden=!nodes.some(n=>n.highlight);
+ $('namebox').hidden=partMode()||s.hideLabels;
+ $('paperbox').hidden=!nodes.some(n=>n.board)||!nodes.some(n=>!n.board);
+ $('framebox').hidden=!(s.outline&&DB.box);
+ $('sliderbox').hidden=!(s.max||s.steps)||(s.requiresLoad&&!opts.loaded);
+ $('how').hidden=!hasContents||!$('sliderbox').hidden;
+ $('how').textContent=opts.loaded?txt('loaded','Illustrative contents'):txt('empty','Colors identify parts');
+ $('path').hidden=!s.steps&&v.variants.length===1;
+ $('path').replaceChildren();
+ v.variants.forEach((q,i)=>{
+   if(v.variants.length>1)stepbutton(q.choice||q.title,i===opts.variant,()=>navigate(mode,null,i));
+ });
+ if(s.steps){
+   const stage=s.steps[opts.layer];
+   const items=s.nodes.filter(n=>!n.board);
+   $('summary').textContent=stage.summary;
+   $('metric').textContent=txt('step','Step ')+(opts.layer+1)+' / '+s.steps.length+' · '+
+      items.filter(a=>a.layer<=stage.level).length+' / '+items.length+txt('placed',' parts in place.');
+   s.steps.forEach((q,i)=>stepbutton((i+1)+' '+q.label,i===opts.layer,()=>{opts.layer=i;selected='';rebuild()}));
+ }
+ if(s.requiresLoad&&!opts.loaded)$('metric').textContent=txt('require','Enable Contents to simulate removal.');
+ if(s.ranges){
+   const row=s.ranges.find(q=>q.until>opts.lift);
+   if(row)$('metric').textContent=row.detail.replace('{remaining}',(row.until-opts.lift).toFixed(1));
+ }
+ const slider=$('slider');
+ slider.max=s.steps?s.steps.length-1:s.max||0;
+ slider.step=s.steps?1:s.step||0.1;
+ slider.value=s.steps?opts.layer:opts.lift;
+ $('level').textContent=s.steps?s.steps[opts.layer].label:(s.verb||'Gap')+' '+Number(opts.lift.toFixed(2))+' '+(s.unit||'mm');
+ partInfo()
+}
+function wire(w,h,v){
+ const svg=$('wire');
+ if($('framebox').hidden||!$('outline').checked){svg.replaceChildren();return}
+ const R=lens(scene,v.yaw,v.elev).R;
+ const points=Array.from({length:8},(_,i)=>{
+   const a=[i&1?DB.box[0]:0,i&2?DB.box[1]:0,i&4?DB.box[2]:0].map((n,j)=>(n-scene.mid[j])*v.zoom);
+   return [0,1].map(k=>[w/2+v.x,h/2+v.y][k]+a[0]*R[k*3]+a[1]*R[k*3+1]+a[2]*R[k*3+2])
+ });
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ let d='';
+ points.forEach((p,i)=>{for(const j of [1,2,4])if(!(i&j))d+='M'+p.join(' ')+'L'+points[i+j].join(' ')});
+ svg.innerHTML='<path d="'+d+'" fill="none" stroke="#344b48" opacity=".56" vector-effect="non-scaling-stroke" stroke-dasharray="5 5"/>'
+}
+$('outline').onchange=()=>queue();
+function labelParts(w,h){
+ const panel=$('labels');panel.replaceChildren();
+ if(!$('showlabels').checked || $('namebox').hidden)return;
+ const map=new Map(),arr=scene.objects.map(o=>{
+   if(!map.has(o.id))map.set(o.id,{id:o.id,x:0,y:0,n:0});
+   return map.get(o.id)
+ });
+ for(let y=1;y<frame.h;y+=4)for(let x=1;x<frame.w;x+=4){
+    const a=arr[frame.ids[y*frame.w+x]-1];if(!a)continue;
+    a.x+=x;a.y+=y;a.n++
+ }
+ const occupied=[];
+ for(const a of [...map.values()].sort((a,b)=>b.n-a.n)){
+   const x=a.x/a.n*w/frame.w,y=a.y/a.n*h/frame.h;
+   if(a.n*16*w*h/(frame.w*frame.h)<410||x<22||x>w-22||y<14||y>h-24)continue;
+   const tag=Object.hasOwn(tags,a.id)?tags[a.id]:a.id,width=tag.length*3.7+8;
+   if(occupied.some(([u,v,r])=>Math.abs(x-u)<width+r+2&&Math.abs(y-v)<24))continue;
+   if(x<width||x>w-width)continue;const el=document.createElement('span');el.textContent=tag;el.style.left=x+'px';el.style.top=y+'px';
+   panel.appendChild(el);occupied.push([x,y,width])
+ }
+}
+$('showlabels').onchange=()=>labelParts(...viewSize());
+function draw(fast){
+ const [cw,ch]=viewSize(),ratio=fast?Math.min(.94,Math.sqrt(370000/(cw*ch))):Math.min(2,Math.sqrt(1900000/(cw*ch)));
+ const w=Math.round(cw*ratio),h=Math.round(ch*ratio);
+ const v={yaw,elev,zoom:fitZoom*zoom*ratio,x:panX*ratio,y:panY*ratio,pick:selected};
+ frame=render(scene,w,h,v,fast);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const img=ctx.createImageData(w,h);img.data.set(frame.pixels);ctx.putImageData(img,0,0);
+ wire(w,h,v);labelParts(cw,ch);
+ $('scale').textContent=Math.round(zoom*100)+'%';$('poster').hidden=true;
+}
+function queue(){
+ clearTimeout(settle);
+ if(!waiting){
+   waiting=true;requestAnimationFrame(()=>{waiting=false;draw(true)})
+ }
+ settle=setTimeout(()=>{if(!waiting)draw(false)},165)
+}
+function center(){
+ const [w,h]=viewSize();fitZoom=fit(scene,w,h,yaw,elev);
+ panX=panY=0;zoom=1;queue()
+}
+function orient(a,b){yaw=a;elev=b;center()}
+function rebuild(focus=true){
+ scene=compile(opts);panel();if(focus)center();else queue()
+}
+function navigate(mode,key,variant=0){
+ const view=DB.views[mode];
+ const spec=view.variants[variant];
+ opts.mode=mode;opts.variant=variant;selected='';
+ opts.key=key||spec.key;
+ opts.loaded=!!spec.loaded;
+ opts.boards=true;opts.extra=true;opts.region=false;
+ opts.layer=0;opts.lift=spec.initial||0;
+ if(history.replaceState){
+   const suffix=partMode()?opts.key:spec.slug||(variant?String(variant+1):'');
+   try{history.replaceState(null,"","#"+mode+(suffix?"-"+encodeURIComponent(suffix):""))}catch(_){}
+ }
+ [yaw,elev]=camera();rebuild()
+}
+for(const [k,p] of Object.entries(DB.parts)){
+ const option=document.createElement('option');option.value=k;option.textContent=p.name===k?k:p.name+' · '+k;
+ $('parts').appendChild(option)
+}
+for(const [k,t,col] of DB.chips){
+ const b=document.createElement('button'),i=document.createElement('i');
+ i.style.background='#'+(col||DB.parts[k].color);b.title=t;b.appendChild(i);b.append(t);
+ b.onclick=()=>{navigate('part',k);mobileFocus()};$('chips').appendChild(b)
+}
+modesBtns.forEach(b=>b.onclick=()=>navigate(b.dataset.mode, b.dataset.mode==='part'?opts.key:null));
+$('parts').onchange=e=>{navigate('part',e.target.value);mobileFocus()};
+$('one').onclick=()=>{partMode()?navigate(DB.fallback):navigate('part',opts.key);mobileFocus()};
+$('slider').oninput=e=>{
+ if(sceneSpec(opts).steps)opts.layer=Number(e.target.value);else opts.lift=Number(e.target.value);
+ selected='';rebuild()
+};
+for(const prop of ['loaded','boards','extra','region'])$(prop).onchange=e=>{
+ opts[prop]=e.target.checked;selected='';rebuild()
+};
+$('home').onclick=()=>{selected='';partInfo();orient(...camera())};
+$('up').onclick=()=>orient(0,90);$('front').onclick=()=>orient(0,0);
+$('bottom').onclick=()=>orient(0,-90);$('turn').onclick=()=>orient(yaw+90,elev);
+$('fit').onclick=center;
+function mag(f,x=0,y=0){
+ const next=Math.max(.23,Math.min(12,zoom*f));f=next/zoom;
+ panX=x+(panX-x)*f;panY=y+(panY-y)*f;zoom=next;queue()
+}
+$('plus').onclick=()=>mag(1.24);$('minus').onclick=()=>mag(1/1.24);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();const r=canvas.getBoundingClientRect();
+ mag(Math.exp(-Math.max(-300,Math.min(300,e.deltaY*(e.deltaMode?20:1)))*.0015),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+},{passive:false});
+canvas.oncontextmenu=e=>e.preventDefault();
+const pts=new Map();let moved=0,pan=false;
+function pick(e){
+ if(!frame)return null;
+ const r=canvas.getBoundingClientRect();
+ const u=Math.floor(frame.w*(e.clientX-r.left)/r.width),v=Math.floor(frame.h*(e.clientY-r.top)/r.height);
+ return scene.objects[frame.ids[u+v*frame.w]-1]
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size>1?20:0;pan=e.button!=0||e.shiftKey
+};
+canvas.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return;
+ let [x,y]=pts.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;
+ moved+=Math.hypot(dx,dy);
+ if(pts.size==2){
+   const q=[...pts.entries()].find(([i])=>i!=e.pointerId)[1];
+   mag(Math.hypot(e.clientX-q[0],e.clientY-q[1])/Math.max(1,Math.hypot(x-q[0],y-q[1])));
+   panX+=dx*.5;panY+=dy*.5
+ }else if(pan){panX+=dx;panY+=dy}
+ else{yaw-=dx*.38;elev=Math.min(90,Math.max(-90,elev+dy*.34))}
+ pts.set(e.pointerId,[e.clientX,e.clientY]);queue()
+};
+canvas.onpointerup=e=>{
+ pts.delete(e.pointerId);if(moved>4||pan)return;
+ const obj=pick(e);selected='';
+ if(obj&&Object.hasOwn(DB.parts,obj.owner)){
+   if(!partMode())selected=obj.id;
+   if(!partMode())opts.key=obj.owner
+ }
+ partInfo();queue()
+};
+canvas.onpointercancel=e=>pts.delete(e.pointerId);
+canvas.ondblclick=e=>{
+ const obj=pick(e);if(obj&&Object.hasOwn(DB.parts,obj.owner))navigate('part',obj.owner);else navigate(DB.fallback)
+};
+canvas.onkeydown=e=>{
+ const key=e.key;
+ if(key=='ArrowLeft')yaw-=10;else if(key=='ArrowRight')yaw+=10;
+ else if(key=='ArrowUp')elev=Math.min(90,elev+10);else if(key=='ArrowDown')elev=Math.max(-90,elev-10);
+ else if(key=='+'||key=='=')mag(1.2);else if(key=='-')mag(1/1.2);
+ else if(key=='Escape')navigate(DB.fallback);else if(key=='0')center();else return;
+ e.preventDefault();queue()
+};
+window.addEventListener('resize',center);
+if(window.ResizeObserver)new ResizeObserver(center).observe(stage);
+
+function deepLink(){
+ if(['#more','#top'].includes(location.hash)&&scene)return;
+ const [,id='',raw='']=location.hash.match(/^#([a-zA-Z0-9_]+)(?:-(.*))?$/)||[];
+ let slug='';
+ try{slug=decodeURIComponent(raw)}catch(_){}
+ const mode=Object.hasOwn(DB.views,id)?id:DB.start;
+ const variant=DB.views[mode].variants.findIndex((v,i)=>slug===(v.slug||String(i+1)));
+ const key=mode==='part'&&Object.hasOwn(DB.parts,slug)?slug:null;
+ navigate(mode,key,Math.max(0,variant))
+}
+window.addEventListener('hashchange',deepLink);
+deepLink()
+})();
+
+</script></body></html>

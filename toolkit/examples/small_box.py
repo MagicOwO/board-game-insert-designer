@@ -5,12 +5,14 @@ import sys
 import json
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from insertkit import layout, mesh, plates, viewer, validation, mass
+from insertkit import layout, mesh, plates, validation, mass
 from insertkit.containers import tray, deck_box
 from insertkit.inventory import reconcile
+from insertkit.review import ReviewProject
+from insertkit.geometry import block
 
 
-def build(out):
+def build(out, *, pages=None):
     out = Path(out)
     out.mkdir(exist_ok=True, parents=True)
     size = (96, 77, 21)
@@ -63,10 +65,42 @@ def build(out):
         field=(150, 105),
     )
     (out / "trial.3mf").write_bytes(plate)
-    (out / "review.html").write_text(
-        viewer.review_html("Pocket game assembly", solids, levels={"Gems": 1}, spacing=18),
-        encoding="utf8",
+    review = ReviewProject(
+        "Pocket game",
+        box=size,
+        theme="forest",
+        spacing=18,
+        subtitle="INSERTKIT / TRAVEL EDITION",
+        description="One deck holder and two identical trays. The gems are illustrative.",
     )
+    review.add_part("deck", deck, name="Card holder", position=(1, 2, 0), hint="24 cards")
+    review.add_part(
+        "cup",
+        cup,
+        name="Token tray",
+        position=None,
+        quantity=2,
+        hint="One tray for tiles and one for gems",
+        printing="Open side up",
+    )
+    review.place("cup", "Tiles", (56, 2, 0))
+    review.place("cup", "Gems", (56, 2, 9), layer=1, color="876337")
+    review.steps = {
+        0: ("Base", "Place the deck and tile tray side by side."),
+        1: ("Gems", "Stack the gem tray directly above the tiles."),
+    }
+    review.add_content(
+        "deck", "stack", block(0, 0, 0, 48, 68, 11.52), (3, 2.5, 1.6), color="ead9b8"
+    )
+    review.add_motion("Gems", distance=22, name="Lift the top tray")
+    review.add_table({"deck": (0, 0, 0), "Tiles": (62, 0, 0), "Gems": (107, 0, 0)})
+    review.add_section("Through the trays", axis="Y", offset=35)
+    review.add_fit_checks(
+        clearances=[("deck", "Tiles", "X", 0.8)], supports=[("Tiles", 0.99, "above")]
+    )
+    review.export_html(out / "review.html")
+    if pages is not None:
+        review.export_pages(pages)
     (out / "assembly.glb").write_bytes(mesh.glb((k, s, "3b6865") for k, s in solids.items()))
     source = Path(__file__).parent
     counts = reconcile(source / "components.csv", source / "placements.csv")
@@ -86,4 +120,10 @@ def build(out):
 
 
 if __name__ == "__main__":
-    print(build(sys.argv[1] if len(sys.argv) > 1 else "example-output"))
+    import argparse
+
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("output", nargs="?", default="example-output")
+    cli.add_argument("--pages", type=Path, help="Also write a standalone site in this directory")
+    args = cli.parse_args()
+    print(build(args.output, pages=args.pages))

@@ -18,7 +18,7 @@ Read only the relevant sibling Skill when available. Each stage can run independ
 | Versions and evidence | `$insert-research` | Component counts, measurements, exclusions, references, critical unknowns |
 | Tabletop use | `$insert-module-design` | Groups, cavities, access paths, protection, supported surfaces |
 | Box planning | `$insert-layout` | Poses, layers, sections, clearance chains, usable reserve, alternatives |
-| Production and review | `$insert-engineering` | Models, checks, review page, plate files, print trials, regression results |
+| Production and review | `$insert-engineering` | Models, checks, interactive InsertKit review, plate files, print trials, regression results |
 
 ## Make decisions in context
 
@@ -30,6 +30,8 @@ Read only the relevant sibling Skill when available. Each stage can run independ
 6. Report inventory coverage, capacity, modeled interference, slicing, physical fit, and loaded closure separately. Record assumptions, failure thresholds, and untested conditions. When measurements change, update the source values and recheck affected chains.
 
 For file-based work, reuse the project record or start from the [brief](assets/brief.md). Track revisions, units, component IDs, part types, and assembly instances separately. Keep discussion-only requests free of file changes.
+
+For a full 3D handoff, include a self-contained review generated from the assembly data. Use the engineering Skill for the available views and verification. Keep external publishing separate from local generation.
 
 ## Optional tools
 

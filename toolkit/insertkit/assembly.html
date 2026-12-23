@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@TITLE@@</title>
+<meta name="theme-color" content="#182e31">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--fg:#183236;--dim:#62716b;--bg:#f3efe7;--line:#d7d4c8;--teal:#205450;--red:#954223;--gold:#efbb77}
+body{margin:0;background:var(--bg);font:14px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--fg)}
+header{height:72px;background:var(--fg);color:#fcf6e7;display:flex;align-items:center;justify-content:space-between;padding:0 3%;gap:10px}
+.brand{display:flex;align-items:center;gap:17px}header svg{color:var(--gold)}h1{font-size:20px;font-weight:600;letter-spacing:.8px;margin:0}
+small,.serial{font:11px/1.5 Consolas,monospace;letter-spacing:1.7px;color:var(--gold)}
+header a{color:#fff2dc;font-size:14px;text-decoration:none;padding:9px}a{color:var(--teal);text-underline-offset:3px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button:hover,select:hover{background:#fff7e6}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #d48d44;outline-offset:2px}
+button:disabled{opacity:.46;cursor:default}button:disabled:hover{background:transparent}
+nav{display:flex;gap:4px;padding:9px 2.4%;border-bottom:1px solid var(--line);background:#fdfbf6;flex-wrap:wrap}
+nav button{border:0;font-size:15px;padding:7px 15px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,398px);height:calc(100vh - 130px);min-height:620px}
+.viewport{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tools,.axis,.zoom,.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tools{padding:14px 2% 7px;justify-content:space-between} .tools button{font-size:13px;padding:5px 12px;background:#ffffff8c}.tools button:hover{background:white}
+#scale{font:13px Consolas,monospace;min-width:45px;text-align:center}
+#stage{flex:1;position:relative;min-height:320px;overflow:hidden;background:radial-gradient(#fcfaf4 5%,transparent 83%)}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#51503a24 .85px,transparent 1.05px);background-size:21px 21px;mask-image:linear-gradient(135deg,#111,transparent 55%,#111)}
+#view,#poster{top:0;left:0;width:100%;height:100%;position:absolute;display:block;object-fit:contain}
+#view{cursor:grab;touch-action:none;filter:drop-shadow(1px 10px 8px #3f382b22)}#view:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}#labels span{position:absolute;transform:translate(-50%,-50%);padding:2px 7px;border-radius:4px;font:600 12px/1.5 "Segoe UI",system-ui,sans-serif;white-space:nowrap;color:#fff8e8;background:#183236de;box-shadow:0 1px 4px #152c3033}
+.caption{position:absolute;bottom:8px;left:16px;font-size:12px;color:var(--dim);background:#f8f5edda;padding:3px 9px;pointer-events:none}
+#failure{position:absolute;bottom:26px;left:10px;right:10px;background:#fffbeb;color:var(--red);padding:10px}
+.controls{padding:14px 2.5%;background:#fcfaf4;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-height:67px}
+label{cursor:pointer}input{accent-color:var(--teal);cursor:pointer;vertical-align:middle}input[type=range]{min-width:100px;flex:1}
+.controls label{white-space:nowrap}.controls button{padding:5px 10px}
+.bar{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+#level{min-width:100px;font-size:13px;font-weight:bold}
+.inspector{background:#fffcf6;border-left:1px solid var(--line);overflow:auto;padding:20px 23px 32px}
+.serial{color:var(--red);letter-spacing:1.2px;font-weight:bold}
+.inspector h2{margin:4px 0 8px;font-size:22px}.inspector h3{margin:0 0 10px;font-size:15px}
+.inspector p{font-size:14px;margin:6px 0;color:#485853;line-height:1.75}
+.inspector section{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.inspector select{background:white;width:100%;margin:0 0 11px}
+.badge{padding:12px 14px;background:#e7ede5;border-radius:6px;margin:13px 0 0}
+#measure{font-weight:600;font-size:16px}.badge p{font-size:13px;margin:4px 0 0}
+#one,#glass{background:var(--fg);color:#fffaf1;font-weight:600}
+#one:hover,#glass:hover{background:#27635c}
+#get{padding:7px 2px;font-size:13px}
+.hint{font-size:12px;color:var(--dim)}.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chips button{font-size:13px;text-align:left;padding:7px 9px;overflow:hidden;white-space:nowrap}
+.chips i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#more{border-top:1px solid #c6c3b8;padding:25px 4% 42px;background:#fdfaf3}
+#more h2{margin:0 0 10px}#more ul{padding-left:19px;line-height:2}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px;max-width:1240px}
+.files a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.warn{padding:10px 14px;background:#f6ebd9;border-left:3px solid #b46841;color:#763b24}
+.hidden,[hidden]{display:none!important}
+@media(max-width:1110px){nav button{padding:7px 10px;font-size:14px}.tools button{padding:5px 8px}}
+@media(max-width:900px){main{display:block;height:auto;min-height:0}.viewport{height:72vh;min-height:490px}.inspector{border-top:1px solid var(--line);height:auto;overflow:visible}.chips{grid-template-columns:repeat(3,1fr)}.controls{gap:9px;padding:10px 14px}header{height:auto;min-height:68px}h1{font-size:17px}.brand{gap:9px}.brand svg{width:44px}.navlink{display:none}.files{grid-template-columns:1fr}}
+@media(max-width:550px){nav{gap:2px;display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:5px 1px;font-size:13px}.tools{padding:5px 8px}.tools button{padding:5px 8px}.caption{font-size:11px;left:4px}.viewport{height:68vh;min-height:500px}.chips{grid-template-columns:1fr 1fr}header small{font-size:9px;letter-spacing:.6px}header a{font-size:12px;padding:2px}.controls{font-size:13px}.zoom{gap:3px}}
+#wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#path{padding:4px 2%;gap:6px;display:flex;flex-wrap:wrap;justify-content:center}
+#path button{font-size:13px;padding:5px 9px}#summary{min-height:48px}
+#level{min-width:72px}#objectName{font-size:15px}.badge{border-left:3px solid #397563}
+nav{justify-content:center;gap:3px}nav button{padding:7px 9px;font-size:14px}
+#more p{max-width:1080px}#modes button{white-space:nowrap}
+#stage{min-height:235px}.tools,.controls{flex-shrink:0}
+@media(min-width:901px){body{--top:130px}main{min-height:505px;height:calc(100dvh - var(--top))}
+nav{padding:7px .8%}nav button{padding:7px clamp(6px,1vw,17px);font-size:clamp(13px,1.1vw,16px)}}
+@media(max-width:1140px){.controls{gap:9px;font-size:13px}.controls input[type=range]{min-width:75px}}
+@media(max-width:900px){.viewport{min-height:540px}.inspector{padding:16px}.tools{gap:4px}.controls{min-height:50px}#path button{padding:4px 6px}}
+@media(max-width:550px){nav button{font-size:13px;padding:5px 2px}.caption{font-size:10px}.viewport{height:68dvh}.inspector{padding:14px}.bar{min-width:170px}.brand svg{width:33px}h1{font-size:16px}header .brand small{letter-spacing:.15px}.caption{bottom:1px}}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+header,nav{flex-shrink:0}
+header a{display:inline-block;white-space:nowrap;font-weight:600}
+header a:hover{text-decoration:underline}
+main{flex:1;min-width:0}
+#more{flex-shrink:0}
+.tools,.controls{row-gap:6px}
+.controls input[type=range]{width:100%;min-width:60px}
+.chips{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+.chips button{padding:7px 6px}
+.chips i{margin-right:5px}
+#stage{min-height:220px}
+#summary{min-height:unset}
+#how{margin-left:auto}
+#level{min-width:76px}
+#sliderbox{min-width:min(225px,100%)}
+@media(min-width:901px){
+body{height:100vh;height:100dvh;min-height:665px}
+main{height:auto;min-height:0}
+nav button{font-size:14px;padding:7px clamp(6px,.75vw,14px)}
+}
+@media(min-width:901px) and (max-width:1150px){
+nav{display:grid;grid-template-columns:repeat(6,1fr);padding:4px 1%}
+nav button{padding:5px 4px}
+.tools button{padding:5px 7px}
+}
+@media(max-width:900px){
+.brand{gap:6px}.brand h1{font-size:17px;letter-spacing:0}
+.viewport{min-height:530px}
+header a{padding:4px}
+.chips{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+}
+@media(max-width:550px){
+header{gap:5px;padding:6px 10px}.brand h1{font-size:15px}.brand small{font-size:9px}
+header .brand svg{width:28px}nav{padding:5px 6px}
+nav button{font-size:13px}
+.viewport{min-height:510px;height:70dvh}
+.tools{padding:6px 9px;justify-content:center}
+.tools button{font-size:12px;padding:5px 8px}
+.axis{width:100%;justify-content:space-between;gap:2px}
+.zoom{width:100%;justify-content:center;gap:6px}
+#how{display:none}.controls{padding:10px}.caption{right:4px;text-align:center}
+#path{padding:5px;gap:4px}#path button{font-size:12px}
+.controls{column-gap:10px}
+#sliderbox{flex:1 1 100%}
+}
+
+:root{@@THEME@@}
+#stage{min-height:190px}
+#path button{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1350px){nav button{padding:6px 8px;font-size:13px}}
+@media(max-width:550px){nav button{font-size:12px}nav button:last-child:nth-child(3n+1){grid-column:1/-1}}
+.chips button{text-overflow:ellipsis}
+#path{max-height:110px;overflow:auto}
+#sliderbox input{width:100%}
+@media(max-width:550px){.brand h1{line-height:1.25}.controls{min-height:45px}}
+</style>
+</head><body>
+<header id="top"><div class="brand"><svg viewBox="0 0 80 40" width="65" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="43" cy="9" r="4.6"/><path d="M2 34L27 13 38 23 50 16 77 34 68 34 50 23 37 30 27 21 10 34Z M16 37H63"/></svg><div><small>@@SUBTITLE@@</small><h1>@@TITLE@@</h1></div></div>
+@@LINK@@</header>
+<nav id="modes" aria-label="Assembly views">
+@@NAV@@</nav>
+<main>
+<div class="viewport">
+<div class="tools"><div class="axis"><button id="home">Reset</button><button id="up">Top</button><button id="front">Front</button><button id="bottom">Bottom</button><button id="turn">Turn 90°</button></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><span id="scale">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></div>
+<div id="stage"><img id="poster" @@IMAGE@@ alt="Assembly preview">
+<canvas id="view" aria-label="3D insert. Drag or use arrow keys to rotate. Double-click a part to isolate it." tabindex="0"></canvas>
+<svg id="wire" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
+<div class="caption" id="caption">Drag to rotate · Scroll or pinch to zoom · Shift-drag to pan · Double-click to isolate</div>
+<div id="failure" hidden>Unable to render this view. Try reloading the page.</div>
+<noscript><div class="caption">Enable JavaScript to use the 3D viewer.</div></noscript>
+</div>
+<div id="path" hidden></div><div class="controls">
+<label id="loadbox"><input type="checkbox" id="loaded"> Contents</label>
+<label id="namebox"><input type="checkbox" id="showlabels"> Labels</label>
+<label id="paperbox" hidden><input type="checkbox" id="boards" checked> Boards</label>
+<label id="framebox" hidden><input id="outline" type="checkbox" checked> Box outline</label><label id="extrabox" hidden><input type="checkbox" id="extra" checked> Highlight</label>
+<label id="regionbox" hidden><input id="region" type="checkbox">Isolate region</label>
+<label id="sliderbox" class="bar" hidden><span id="level"></span><input id="slider" type="range" value="0" min="0" max="5" step="1" aria-label="Assembly step or travel distance"></label>
+<span class="hint" id="how">Colors identify parts.</span>
+</div></div>
+<aside class="inspector">
+<div class="serial" id="serial">ASSEMBLY / 01</div>
+<h2 id="sceneName" aria-live="polite">Box organizer</h2>
+<p id="summary"></p>
+<div class="badge"><div id="measure"></div><p id="metric"></p></div>
+<section><h3 id="objectName">Part inspector</h3>
+<select id="parts" aria-label="Select a part"></select>
+<div class="inline"><button id="one">Isolate part</button><a id="get" hidden download>Download STL</a></div>
+<p id="partText"></p><span id="printHint" class="hint"></span></section>
+<section><h3>Jump to a part</h3><div id="chips" class="chips"></div></section>
+
+<section id="about"><h3>About this design</h3>@@ABOUT@@</section></aside></main>
+@@RESOURCES@@
+<script>
+window.addEventListener('error',()=>{document.getElementById('failure').hidden=false;document.getElementById('poster').hidden=false})
+</script>
+<script>
+/*DATA*/
+/*ENGINE*/
+/*APP*/
+</script></body></html>
